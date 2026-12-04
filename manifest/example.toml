@@ -68,3 +68,4 @@ architecture = "docs/architecture.md"
 stories = ["docs/stories"]
 decisions = "docs/adr"
 goals = ["docs/goals.md"]
+privacy = "docs/privacy.md"
