@@ -1,0 +1,11 @@
+# violates: $.docs.privacy type
+# `privacy` names one document, so a list is refused. Accepting it would leave
+# the review to choose which of several documents binds it.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[docs]
+privacy = ["docs/privacy.md", "docs/erasure.md"]
