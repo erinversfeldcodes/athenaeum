@@ -1,0 +1,14 @@
+# violates: $.stack required
+# A stack with nothing to do on it proves nothing.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[stack]
+start = ["./up"]
+ready = ["./ready"]
+ready_timeout_seconds = 30
+stop = ["./down"]
+timeout_seconds = 60

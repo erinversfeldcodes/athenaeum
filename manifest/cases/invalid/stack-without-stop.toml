@@ -1,0 +1,18 @@
+# violates: $.stack required
+# A stack with no way to stop it would be left running.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[stack]
+start = ["./up"]
+ready = ["./ready"]
+ready_timeout_seconds = 30
+timeout_seconds = 60
+
+[stack.journey]
+run = ["./journey"]
+timeout_seconds = 60
+evidence = ["evidence/**"]

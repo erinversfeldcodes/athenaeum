@@ -1,0 +1,20 @@
+# violates: $.stack additionalProperties
+# `service` for `services`: ignoring it would hide a need the stack has.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[stack]
+start = ["./up"]
+ready = ["./ready"]
+ready_timeout_seconds = 30
+stop = ["./down"]
+timeout_seconds = 60
+service = ["postgres"]
+
+[stack.journey]
+run = ["./journey"]
+timeout_seconds = 60
+evidence = ["evidence/**"]
