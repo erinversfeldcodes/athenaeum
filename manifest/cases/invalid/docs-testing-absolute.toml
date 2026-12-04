@@ -1,0 +1,10 @@
+# violates: $.docs.testing pattern
+# A document is named relative to the repository.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[docs]
+testing = "/etc/testing.md"
