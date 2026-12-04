@@ -23,6 +23,7 @@ Version 0 holds only what something reads today.
 | `gates` | Which commands decide whether a change may proceed, which changes each applies to, which environment variables and secrets each needs, and which check on a pull request exercises the same work. |
 | `bootstrap` | The steps that prepare a fresh workspace so the gates can run in it. |
 | `branch` | How a ticket's branch is named: a `template` containing `{key}`, and optionally `{slug}`. |
+| `stack` | A stack the repository can run to prove a change by using it: how it is started, reached and stopped, the services and secrets it needs, and one journey through it that leaves evidence. |
 | `docs` | Where the documents a skill may need are kept. |
 
 ## Testing only what changed

@@ -1,0 +1,18 @@
+# violates: $.stack.journey required
+# A journey that leaves nothing behind cannot be shown to have happened.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[stack]
+start = ["./up"]
+ready = ["./ready"]
+ready_timeout_seconds = 30
+stop = ["./down"]
+timeout_seconds = 60
+
+[stack.journey]
+run = ["./journey"]
+timeout_seconds = 60

@@ -32,6 +32,7 @@
       "items": { "$ref": "#/$defs/bootstrap-step" }
     },
     "branch": { "$ref": "#/$defs/branch" },
+    "stack": { "$ref": "#/$defs/stack" },
     "docs": { "$ref": "#/$defs/docs" }
   },
   "$defs": {
@@ -173,6 +174,69 @@
           "description": "The branch name, with `{key}` standing for the ticket key and, optionally, `{slug}` for a short slug of its title. It must contain `{key}`, so that two tickets are never given the same branch. It may not contain whitespace or any other placeholder.",
           "type": "string",
           "pattern": "^(?:[^\\s{}]|\\{slug\\})*\\{key\\}(?:[^\\s{}]|\\{slug\\}|\\{key\\})*$"
+        }
+      }
+    },
+    "stack": {
+      "description": "A stack the repository can run to prove a change by using it: a local stack or a preview, and one journey through it. A runner starts it, waits for it to be reached, runs the journey, keeps the evidence the journey leaves, and stops it, whatever happened. Absent means the repository has none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "ready", "ready_timeout_seconds", "stop", "timeout_seconds", "journey"],
+      "properties": {
+        "start": {
+          "description": "Starts the stack, from the repository root, and returns once it is started: a stack that stays in the foreground is started in the background by this command.",
+          "$ref": "#/$defs/command"
+        },
+        "ready": {
+          "description": "A command that exits zero once the stack can be reached and non-zero until then. It is run repeatedly until it passes or `ready_timeout_seconds` is up.",
+          "$ref": "#/$defs/command"
+        },
+        "ready_timeout_seconds": {
+          "description": "How long the stack has, after it was started, to be reached before it is counted as failed.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "stop": {
+          "description": "Stops the stack and removes what it left. It is run whether or not the stack was reached and whether or not the journey passed.",
+          "$ref": "#/$defs/command"
+        },
+        "timeout_seconds": {
+          "description": "How long `start` and `stop` may each run before they are stopped and counted as failed. Required, because a command with no limit can hold a workload open for ever.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "services": {
+          "description": "The services the stack needs, by name, that the machine running it must be able to provide, such as a database. A runner that cannot provide one does not start the stack and says which.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/name" }
+        },
+        "requires": {
+          "description": "Environment variables the stack needs, keyed by name, as a gate's `requires`: `env` must be set and non-empty, `secret` the same and never printed or logged. The stack is not started when one is missing.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[A-Z][A-Z0-9_]*$" },
+          "additionalProperties": { "enum": ["env", "secret"] }
+        },
+        "journey": {
+          "description": "The one journey through the stack that a run completes, such as a browser test.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["run", "timeout_seconds", "evidence"],
+          "properties": {
+            "run": { "$ref": "#/$defs/command" },
+            "timeout_seconds": {
+              "description": "How long the journey may run before it is stopped and counted as failed.",
+              "type": "integer",
+              "minimum": 1
+            },
+            "evidence": {
+              "description": "Globs, relative to the repository root, for the files the journey leaves as proof of what it did: a trace, a screenshot, a report. The runner keeps what matches and records each file's name, size and hash.",
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/path" }
+            }
+          }
         }
       }
     },

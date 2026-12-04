@@ -1,0 +1,19 @@
+# violates: $.stack.start type
+# A command is a list of arguments, never a string that needs a shell.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[stack]
+start = "docker compose up -d"
+ready = ["./ready"]
+ready_timeout_seconds = 30
+stop = ["./down"]
+timeout_seconds = 60
+
+[stack.journey]
+run = ["./journey"]
+timeout_seconds = 60
+evidence = ["evidence/**"]

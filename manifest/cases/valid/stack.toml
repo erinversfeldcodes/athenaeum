@@ -1,0 +1,21 @@
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[stack]
+start = ["docker", "compose", "up", "-d"]
+ready = ["curl", "-fsS", "http://127.0.0.1:4000/health"]
+ready_timeout_seconds = 120
+stop = ["docker", "compose", "down", "-v"]
+timeout_seconds = 180
+services = ["postgres", "redis"]
+
+[stack.requires]
+PREVIEW_TOKEN = "secret"
+
+[stack.journey]
+run = ["npx", "playwright", "test", "--grep", "@journey"]
+timeout_seconds = 300
+evidence = ["playwright-report/**", "test-results/**"]
