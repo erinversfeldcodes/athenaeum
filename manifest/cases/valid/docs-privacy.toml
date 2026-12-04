@@ -1,0 +1,9 @@
+# docs.privacy is one path: the document that binds the privacy review.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[docs]
+privacy = "docs/privacy.md"

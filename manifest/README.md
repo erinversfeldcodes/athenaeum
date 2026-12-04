@@ -23,8 +23,9 @@ Version 0 holds only what something reads today.
 | `gates` | Which commands decide whether a change may proceed, which changes each applies to, which environment variables and secrets each needs, and which check on a pull request exercises the same work. |
 | `bootstrap` | The steps that prepare a fresh workspace so the gates can run in it. |
 | `branch` | How a ticket's branch is named: a `template` containing `{key}`, and optionally `{slug}`. |
+| `default_branch` | The name of the repository's default branch, for a skill that has to name it. |
 | `stack` | A stack the repository can run to prove a change by using it: how it is started, reached and stopped, the services and secrets it needs, and one journey through it that leaves evidence. |
-| `docs` | Where the documents a skill may need are kept. |
+| `docs` | Where the documents a skill may need are kept: architecture, stories, mapping, decisions, goals, `privacy`, the one document that binds the privacy review (personal data inventory, erasure routine, processors, retention), `testing`, the testing standard, `story_id`, the shape of a story's identifier, `phases`, `plans`, `ticket_template` and `campaigns`. |
 
 ## Testing only what changed
 

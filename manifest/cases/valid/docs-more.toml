@@ -1,0 +1,14 @@
+schema_version = 0
+default_branch = "main"
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[docs]
+testing = "docs/testing.md"
+story_id = "^[A-Z]+-[0-9]+(\\.[0-9]+)?$"
+phases = "docs/phases.md"
+plans = "plans"
+ticket_template = ".github/ISSUE_TEMPLATE/ticket.md"
+campaigns = "plans/campaigns"

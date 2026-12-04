@@ -1,0 +1,10 @@
+# violates: $.docs.story_id type
+# The identifier shape is one expression, not a list.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[docs]
+story_id = ["A-1"]

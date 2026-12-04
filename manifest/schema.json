@@ -33,6 +33,11 @@
     },
     "branch": { "$ref": "#/$defs/branch" },
     "stack": { "$ref": "#/$defs/stack" },
+    "default_branch": {
+      "description": "The name of the repository's default branch, for a skill that has to name it. Absent means the reader finds it from the code host.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}$"
+    },
     "docs": { "$ref": "#/$defs/docs" }
   },
   "$defs": {
@@ -259,6 +264,35 @@
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/path" }
+        },
+        "privacy": {
+          "description": "The document that binds the privacy review to this repository: which data is personal, how it is erased, which processors receive it, and how long it is kept.",
+          "$ref": "#/$defs/path"
+        },
+        "testing": {
+          "description": "The document that states the repository's testing standard: which layers it has, what each is for, and what a test must show to count.",
+          "$ref": "#/$defs/path"
+        },
+        "story_id": {
+          "description": "A regular expression that a story's identifier matches, so that a census of stories knows what an identifier looks like and at how many levels it is written.",
+          "type": "string",
+          "minLength": 1
+        },
+        "phases": {
+          "description": "The document that lists the repository's delivery phases and what each is for.",
+          "$ref": "#/$defs/path"
+        },
+        "plans": {
+          "description": "The directory where plans and ledgers are written.",
+          "$ref": "#/$defs/path"
+        },
+        "ticket_template": {
+          "description": "The document that is the template a new ticket follows.",
+          "$ref": "#/$defs/path"
+        },
+        "campaigns": {
+          "description": "The directory where the state of a campaign or epic is kept, so that a later session finds its roll-up.",
+          "$ref": "#/$defs/path"
         }
       }
     }

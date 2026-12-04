@@ -1,0 +1,10 @@
+# violates: $.docs.plans pattern
+# A directory outside the repository is not the repository's.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+[docs]
+plans = "../plans"

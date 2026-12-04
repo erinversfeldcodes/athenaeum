@@ -1,0 +1,8 @@
+# violates: $.default_branch pattern
+# A branch name with a space is not one.
+schema_version = 0
+default_branch = "my branch"
+
+[components.app]
+root = "."
+paths = ["**"]
