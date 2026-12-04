@@ -61,7 +61,7 @@ binding is.
 cover the thing the change touches, that is a finding.** You cannot judge erasure you
 cannot see, and you do not guess a path or assume a routine. Say what is absent (no
 inventory, no erasure routine, no processor list, no retention period), and judge only the
-axes that need no binding (3, 8 and 9 in part). A change that adds personal data to a
+axes that need no binding (the logging part of 4, 7 and 9). A change that adds personal data to a
 repository with no binding document is P1 on axis 1 for that reason alone.
 
 ## Axes
