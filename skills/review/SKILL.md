@@ -136,6 +136,13 @@ gate results in step 4.
     blocking finding says what to change. If you cannot cite evidence, you have
     an impression, not a finding: look until you have the evidence or drop it.
 
+    Try to refute each claim the change or its description makes; do not look
+    for agreement. Code that permits a behaviour does not prove it, and a test
+    file that exists is not a test that asserts it. Ask what goes red if the
+    claim became false. Where the answer is nothing, the claim is unproven:
+    say so as a finding, and name the change that should break it and the suite
+    that stays green over it.
+
 ## Reviewing a revision
 
 A review of a revised commit is a new review of the new commit, not a check that
