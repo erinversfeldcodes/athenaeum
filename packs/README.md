@@ -40,6 +40,9 @@ blocking: true
   pack, so a lens about the change itself (does it do what its ticket asked) or
   about the system it runs in cannot be chosen by a path. No other value is
   accepted. A lens that does not say it applies only where a component names it.
+  A repository cannot turn an `applies: always` lens off: the manifest has no key for it and a
+  runner must not offer one, because removing a lens that is always asked for is the
+  weakening such a lens exists to catch. It can only change whether the lens blocks.
 
 Then it lists the **axes**, each with what to check and why. An axis is
 either mechanical or a judgement:
