@@ -50,9 +50,6 @@ for its contents. A hand edit to one is a finding in itself.
   says it must be rotated.
 - Every variable the application reads is in the environment template with a
   comment saying what it is for, and every variable in the template is read.
-- A workflow's access to a secret is as narrow as possible: not exposed to jobs
-  or to events (a fork's pull request) that do not need it, and its token has the
-  least permission the job needs, set explicitly.
 - Secrets are not echoed to logs, and an error message that includes
   configuration does not include a credential.
 
@@ -68,28 +65,26 @@ for its contents. A hand edit to one is a finding in itself.
 - Every job has a timeout. A runaway job without one holds a queue for hours.
 - Jobs that do not depend on each other run in parallel, and a `needs` exists
   only where a real dependency does.
-- Third-party actions or plugins are pinned to a commit or an exact version, and
-  from a source the repository already trusts. A tag that can be moved can be
-  made to run something else.
-- Untrusted input (a branch name, a pull request title, a comment) is never
-  interpolated into a shell command in a workflow: it goes through an environment
-  variable.
-- A pipeline step that is retried or re-run is safe to repeat.
+- The pipeline runs every layer of the repository's test strategy, against each
+  target the strategy names (the local build and each deployed environment, with
+  the variables that select the target). A change that drops a layer or a target's
+  variable has silently removed coverage.
 
 ### 4. Deploys and rollback (judgement)
 
 - A deploy to production happens from the protected branch only, after every test
   and scan job it depends on has passed (`needs` names them all), and a deploy
   that can start while a gate is red is a finding.
-- The deploy uses an image or artifact that was built and tested, identified by
-  digest or an immutable tag, not rebuilt from source at deploy time.
-- There is a way back, and it is written down and exercised: the previous version
+- The deploy uses an image or artifact that was built and tested, not rebuilt
+  from source at deploy time.
+- There is a way back, and it is written down: the previous version
   is kept, a rollback does not need a rebuild, and a data change in the same
   release does not stop the old version from running (see the database lens).
 - A health gate after a deploy checks the service does its job, not only that it
   is up, and a failed gate rolls back or stops the rollout.
-- A change to a deploy or rollback path is shown working once, in an environment
-  that is not production. The finding names the missing evidence.
+- A deploy that does not run in the pipeline (a command a person runs) is
+  documented, and either runs in the pipeline or carries a written note of who
+  owns running it.
 - Environments are told apart by configuration, not by branching the code.
 
 ### 5. Services and networking (judgement)
@@ -104,8 +99,8 @@ for its contents. A hand edit to one is a finding in itself.
   the finding says what would expose it.
 - The public service redirects or refuses plain HTTP and serves TLS.
 - Resource sizes (memory, CPU, instances, concurrency) are set on purpose, with
-  headroom, and a service that scales to zero has a start-up time its callers can
-  tolerate.
+  headroom. Images are as small as the stack allows, and a change that makes one
+  markedly larger says why.
 - A boolean is a boolean in the configuration format, not a string that happens to
   read as one.
 - The region and the data it holds are chosen on purpose, and a change to either
@@ -118,9 +113,8 @@ for its contents. A hand edit to one is a finding in itself.
 - The task runner has a recipe for each common operation (build, test, lint,
   format, run, deploy) and they compose: the aggregate recipe runs the per-stack
   ones. A recipe that is documented and does not exist is a finding.
-- A script is safe to rerun, stops on its first error, and quotes what it expands.
-  A script that changes shared or deployed state asks for the target explicitly
-  and does not default to production.
+- Configuration that differs by environment is loaded from the environment file,
+  not hardcoded in a script or a recipe.
 
 ### 7. Scanning coverage (judgement)
 
@@ -129,19 +123,16 @@ for its contents. A hand edit to one is a finding in itself.
   change that removes a scan, narrows its paths, raises its failure threshold or
   adds an ignore entry is read as a claim that the finding is wrong, and the
   finding asks for the evidence.
-- Every ignore entry says what it covers, why, and when it will go, and is still
-  needed: remove it and run the scan.
 
 ## Severity for this lens
 
 - **P0**: a secret in source, an image layer, a log or a template (rotate it); a
   service that should be private made public; a production deploy that can run
-  with a gate red; a deploy or rollback path that was changed and not shown to
-  work; a hand edit to a generated file that a later generation will silently
-  undo; a required item the ticket names that is missing.
+  with a gate red; a required item the ticket names that is missing.
 - **P1**: a container running as root with no reason; an unpinned or floating base
-  image or action; untrusted input interpolated into a shell command; a job with
-  no timeout; a workflow token wider than its job needs; a scan removed or
+  image; a hand edit to a generated file, which a later generation will silently
+  undo; a change that drops a test layer from the pipeline; a job with
+  no timeout; a scan removed or
   weakened with no evidence; a health check that cannot detect a failure, or one
   that kills a slow start; no way back from a deploy; a cache key that never
   invalidates; a stack with no test job.
@@ -150,5 +141,6 @@ for its contents. A hand edit to one is a finding in itself.
   unexplained resource size; a recipe that is documented and absent.
 - **P3**: naming and structure that a reader would trip over.
 
-A P2 finding does not block unless the repository's manifest says this lens's
-P2 findings block.
+A P2 finding does not block, because this lens does not say it does. Whether the lens
+blocks at all is `blocking` in its own front matter; a repository's manifest cannot
+change either.

@@ -33,8 +33,8 @@ blocking: true
 ```
 
 - The name is the directory's name.
-- `blocking` says whether the lens's verdict stops a change by default. A
-  repository can override it in its own manifest.
+- `blocking` says whether the lens's verdict stops a change by default. It is read from this front matter and nowhere else; the manifest has
+  no key that changes it.
 - `applies: always`, optionally, says the lens is asked for on every change that is
   reviewed, and not only when a component names its pack. A component names one
   pack, so a lens about the change itself (does it do what its ticket asked) or
@@ -42,7 +42,7 @@ blocking: true
   accepted. A lens that does not say it applies only where a component names it.
   A repository cannot turn an `applies: always` lens off: the manifest has no key for it and a
   runner must not offer one, because removing a lens that is always asked for is the
-  weakening such a lens exists to catch. It can only change whether the lens blocks.
+  weakening such a lens exists to catch. Nor can it change whether the lens blocks, which is the lens's own `blocking`.
 
 Then it lists the **axes**, each with what to check and why. An axis is
 either mechanical or a judgement:
