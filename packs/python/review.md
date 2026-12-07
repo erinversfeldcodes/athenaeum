@@ -27,7 +27,13 @@ whatever the file is generated from, and the next generation will undo it.
   finding unless a comment says why nothing narrower is possible.
 - A shape that crosses a boundary (a request, a response, a message, a
   configuration) is a typed model, not a bare `dict`. Validation is declared on
-  the model, so there is one place that says what is allowed.
+  the model, so there is one place that says what is allowed. Where a body is
+  mostly binary (an image, a file), only its metadata goes through the model; the
+  bytes are not parsed by it.
+- Every route declares its response model and its success status explicitly, and
+  reports an error with the framework's error type. Shared needs such as
+  authentication come in through its dependency injection, not by a call inside
+  each handler.
 - No mutable default argument. A default that is a list, a dict or a set is
   shared by every call.
 - Start-up and shut-down work (clients, model loading, connections) lives in the
@@ -65,12 +71,6 @@ whatever the file is generated from, and the next generation will undo it.
   built per request loses pooling and adds latency; a response or file that is not
   closed leaks.
 - Its pool is sized for the concurrency its callers can produce.
-- A retry has backoff and jitter, and retries only what is safe to repeat.
-- A request that can be queued, delayed or refused tells its caller which:
-  admitted, queued, refused (with a status and when to retry), or failed (and
-  why). It is not held silent until a timeout.
-- Queue time and refusals are observable: a log line, a metric or a header, so a
-  failed run shows what happened and nobody has to guess.
 
 ### 4. Logging and observability (judgement)
 
@@ -98,42 +98,37 @@ whatever the file is generated from, and the next generation will undo it.
   the real thing proves nothing.
 - Fixtures are scoped to what they hold and clean up after themselves. Shared
   state between tests is a finding.
-- A parser of untrusted input has a property test or a fuzz target.
 - No test calls a real external service, loads a full model, or sleeps to wait
-  for a result.
+  for a result. A suite that is slow because of that is a finding, since a slow
+  suite is run less often.
 
 ### 7. Security (judgement)
 
 - Every route that is not public checks a credential, and a secret is compared in
   constant time.
-- A caller can act only on their own resources. A route that takes an identifier
-  and loads the record without scoping it to the caller is a finding.
 - A URL, a path or a command built from outside input is checked against what it
   may be, so the code cannot be made to reach an internal address, read an
   arbitrary file or run an arbitrary program.
 - A secret comes from the environment or a secret store. It is not in the source,
   a default value, a log line or an error message.
-- No `eval`, `exec`, unsafe deserialisation (`pickle` of outside data, `yaml.load`
-  without a safe loader) or shell built from a string.
 - Debug mode and verbose error pages are off in what is deployed.
 
 ## Severity for this lens
 
 - **P0**: a route that exposes another caller's data or skips its credential; a
   secret in the source or a log; outside input that reaches a shell, a file path,
-  an address or a deserialiser unchecked; a hand edit to a generated file that a
-  later generation will silently undo; a required item the ticket names that is
+  or an address unchecked; a required item the ticket names that is
   missing.
-- **P1**: a blocking call in async code; an outbound call with no timeout; a bare
+- **P1**: a hand edit to a generated file, which a later generation will silently
+  undo; a blocking call in async code; an outbound call with no timeout; a bare
   `except` that swallows an error; a stack trace returned to a caller; a body
-  with no size limit; a change that adds or lengthens a wait, queue, limit or
-  timeout on a request path and leaves the caller to guess what happened; a
-  test that makes a real external call or asserts nothing a wrong implementation
+  with no size limit; a test that makes a real external call or asserts nothing a wrong implementation
   would fail.
 - **P2**: a bare `dict` across a boundary; a client built per request; a mutable
   default argument; a missing annotation; a failure path with no test; a moving
   version alias; an unjustified dependency.
 - **P3**: naming and structure that a reader would trip over.
 
-A P2 finding does not block unless the repository's manifest says this lens's
-P2 findings block.
+A P2 finding does not block, because this lens does not say it does. Whether the lens
+blocks at all is `blocking` in its own front matter; a repository's manifest cannot
+change either.

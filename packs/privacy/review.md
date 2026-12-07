@@ -206,5 +206,6 @@ would be P1 on axis 1: there is no inventory to classify `bio` in and no routine
   fixture of no sensitivity; a retention or erasure cycle for backups that is not stated.
 - **P3**: an inventory entry whose reason a reader would have to guess.
 
-A P2 finding does not block unless the repository's manifest says this lens's P2 findings
-block.
+A P2 finding does not block, because this lens does not say it does. Whether the lens
+blocks at all is `blocking` in its own front matter; a repository's manifest cannot
+change either.

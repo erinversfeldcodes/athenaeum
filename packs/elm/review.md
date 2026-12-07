@@ -27,6 +27,8 @@ the file is generated from, and the next generation will undo it.
 - Every page and component follows the Elm Architecture: `init`, `update`,
   `view` and `subscriptions` are separate, `view` is a pure function of the
   model, and `update` is the only place state changes.
+- Domain types shared by several modules live in their own types modules, not in
+  a page that others import.
 - A module is one page or one component. A module that owns several unrelated
   concerns, or a flat model that holds every page's state, is a finding: state a
   page owns lives in that page's own model.
@@ -37,7 +39,9 @@ the file is generated from, and the next generation will undo it.
   what to do (`Save`, `GetBooks`), so the update function reads as a log of
   events.
 - Ports are for what Elm cannot do: a browser API with no package, a
-  third-party script. Logic that could be pure Elm is not put behind a port.
+  third-party script. Logic that could be pure Elm is not put behind a port, and where a
+  package has a typed API over the browser feature (file selection, for one), it
+  is used instead of a port.
 
 ### 2. Types (judgement)
 
@@ -55,7 +59,7 @@ the file is generated from, and the next generation will undo it.
 
 ### 3. Decoders and the boundary (judgement)
 
-- A decoder names every field it needs and fails on an unexpected shape. A
+- A decoder names every field it needs, preferably in pipeline style, and fails on an unexpected shape. A
   decoder that passes raw `Json.Decode.Value` through, or defaults a missing
   field silently, moves the failure somewhere harder to find.
 - Data that arrives through a port is decoded, never assumed to have a shape.
@@ -73,10 +77,11 @@ the file is generated from, and the next generation will undo it.
   icon has an accessible name.
 - Focus is managed where the interface moves it: opening a dialog, closing it,
   or showing an error after a failed submit.
-- State is not carried by colour alone.
 - A view does not do work on every render that could be done once in the update
   (sorting or filtering a large list in `view`, a regular expression built per
-  call). Lists of changing items are keyed.
+  call).
+- Motion is done with CSS transitions where they can do it, not driven from the
+  model on every animation frame.
 
 ### 5. Tests (judgement)
 
@@ -92,7 +97,9 @@ the file is generated from, and the next generation will undo it.
 - A test that asserts only that the view renders, or that the model is not
   nothing, would pass for a subtly wrong implementation, and the finding says
   what wrong behaviour it would still pass for.
-- No test performs a real request.
+- No test performs a real request. A test that is slow because of heavy model
+  setup is a finding, since it slows the feedback loop. A real browser is used
+  only for what a program test cannot show (rendering, file selection, animation).
 
 ### 6. Performance (judgement)
 
@@ -119,18 +126,18 @@ the file is generated from, and the next generation will undo it.
 
 - **P0**: a credential or personal data written where another script or user can
   read it; outside input that reaches a raw attribute, a link or a port
-  unchecked; a hand edit to a generated file that a later generation will
-  silently undo; a required item the ticket names that is missing.
-- **P1**: a state the user can reach that the model cannot represent (a failed
+  unchecked; a required item the ticket names that is missing.
+- **P1**: a hand edit to a generated file, which a later generation will
+  silently undo; a state the user can reach that the model cannot represent (a failed
   request that shows as loading); a partial function on data that can be absent;
-  a decoder that silently defaults or passes a value through; an interactive
-  element a keyboard cannot reach; a request made outside the module that owns
+  a decoder that silently defaults or passes a value through; a request made outside the module that owns
   them; a test that asserts nothing a wrong implementation would fail; a
   remote-data state that no test covers.
-- **P2**: a `Msg` named for a command; a module that has outgrown one concern; a
+- **P2**: an interactive element a keyboard cannot reach; a `Msg` named for a command; a module that has outgrown one concern; a
   constructor not exposed where a test needs it; an always-on subscription; an
   unjustified dependency.
 - **P3**: naming and structure that a reader would trip over.
 
-A P2 finding does not block unless the repository's manifest says this lens's
-P2 findings block.
+A P2 finding does not block, because this lens does not say it does. Whether the lens
+blocks at all is `blocking` in its own front matter; a repository's manifest cannot
+change either.

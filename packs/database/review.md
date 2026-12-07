@@ -33,13 +33,10 @@ A migration runs against a database that is serving traffic and holds data.
   adding a constraint that scans the table takes a lock that blocks writes for as
   long as the scan runs. The finding says how long that is on a table of the size
   the table will have.
-- A constraint on an existing table is added without validation first and
-  validated afterwards, so the scan does not hold the lock.
-- A migration that waits for a lock has a lock timeout, so it fails fast instead
-  of queueing every query behind it.
-- Schema changes and data changes are not mixed in one migration. A backfill is
-  batched, so it does not hold one long transaction, and is written in SQL, not
-  with the application's own code. A migration that imports application modules
+- Schema changes and data changes are not mixed in one migration. A data backfill
+  belongs in a seed or a task, or in a release of the application that fills a
+  column added nullable and tightened later. Where a data change is truly
+  migration-time, it is raw SQL and never the application's own code. A migration that imports application modules
   is frozen to code that will change: a fresh environment replaying history will
   run something else.
 - A migration has a way back, or says why it has none. A reversible migration is
@@ -91,17 +88,16 @@ have to work against the schema in between.
 - A new query that filters, joins or orders has an index that fits it, and the
   finding names the columns and the order. An unindexed filter on a table that
   will grow is a finding. Where the query plan can be read, read it.
-- A composite index is ordered for the queries that use it, and a partial index
-  is used where a query only ever touches a subset of rows.
+- A composite index declares its most selective column first, and a finding that
+  wants another order names the query that needs it. A partial index is used where
+  a query only ever touches a subset of rows.
+- Full-text search and containment queries on a document column have an index of
+  the kind that serves them (an inverted index), not a plain one.
 - An index earns its place on a table that is written often: each one is paid for
   on every insert, update and delete. An index that duplicates the prefix of
   another is a finding.
 - A function that returns a list and then queries per element is an N+1: join or
   batch.
-- A large result is paginated with a stable order and, for deep pages, a keyset,
-  not an ever larger offset.
-- A statement that can run long has a timeout, and a transaction does not stay
-  open while it waits on something outside the database.
 - Queries are parameterised. A value interpolated into SQL text is a finding
   whatever its source.
 
@@ -111,11 +107,10 @@ have to work against the schema in between.
   not widened to everything. Reads, writes and schema changes use different roles.
 - A table that must be append-only (an audit trail) has update and delete revoked
   from the application's role in the database, not only avoided in code.
-- A function that runs with its owner's rights sets its search path and checks
-  its caller.
 - A column that holds personal or secret data is classified, encrypted or hashed
   as the repository decides, and there is a path to erase or export it. A free-text
-  or document column does not collect personal data it does not need.
+  or document column does not collect personal data it does not need. An event
+  or log payload holds identifiers and state, not raw personal data.
 - Credentials are never in a migration, a seed or a fixture.
 
 ### 6. Analytics models, if the change adds or changes one (judgement)
@@ -151,19 +146,20 @@ have to work against the schema in between.
 - **P0**: a migration that drops data the running release still reads, or that
   cannot be rolled back and says nothing; a credential in a migration; a
   grant that exposes one role's data to another, or lets the application alter an
-  append-only trail; personal data stored with no classification; a hand edit to a
-  generated file that a later generation will silently undo; a required item the
+  append-only trail; personal data stored with no classification; a required item the
   ticket names that is missing.
-- **P1**: a lock that blocks writes on a live table (a non-concurrent index, a
+- **P1**: a hand edit to a generated file, which a later generation will silently
+  undo; a lock that blocks writes on a live table (a non-concurrent index, a
   scanning constraint, a type change); a breaking change in one step; a waiver
   whose reason is not true; a rule held only by application code; a query on a
   growing table with no index; an N+1; a value interpolated into SQL; a migration
   that imports application code; a float for money; a constraint no test
   exercises at the database.
 - **P2**: a foreign key with no index; a naive timestamp; a duplicate or unused
-  index; a backfill in one transaction on a table of modest size; a model with
+  index; a backfill written in a migration rather than a seed or a task; a model with
   no key tests; a growing table with no plan.
 - **P3**: naming and structure that a reader would trip over.
 
-A P2 finding does not block unless the repository's manifest says this lens's
-P2 findings block.
+A P2 finding does not block, because this lens does not say it does. Whether the lens
+blocks at all is `blocking` in its own front matter; a repository's manifest cannot
+change either.

@@ -74,6 +74,11 @@ A claim that something exists or works cites how you know: a file and line, a
 command and its output, or something you observed. Reading code shows what it
 says, not what it does.
 
+## Source skills not ported
+
+[NOT-PORTED.md](NOT-PORTED.md) lists the skills and roles of the source
+repository that have no skill of their own here, and why.
+
 ## Checks
 
 `scripts/check-skills.py` fails the build when a skill's name does not match

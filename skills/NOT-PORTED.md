@@ -1,24 +1,53 @@
-# Skills of the source repository with no counterpart here
+# Source skills and roles with no skill of their own here
 
-Each line says which source skill or role has no skill of its own here, and why.
+The source repository has skills and agent roles that this repository does not
+carry as a skill of the same name. Each line says which one, and either where its
+method went or why it was not ported. A source skill that is ported under its own
+name or another is not listed here.
 
-## campaign, campaign-execution, finalize-pr, create-ticket, conductor, steward, design, exemplar
+The ported skills are the directories of [skills](README.md).
 
-- **gdpr-review lens** (named inside the campaign sources): product and
-  jurisdiction procedure, not a method; it belongs in the repository that has
-  the obligation, as a review lens.
-- **steward** (the Staff Engineer's stewardship survey, Mode A): has no
-  separate skill; it is the survey skill, ported by the staff-survey work. Not
-  duplicated here.
-- **design** (the Staff Engineer's design lens, Mode B and its persona): has no
-  separate skill; it is the review skill plus the survey skill. The only
+- **create-issue**: ported as [create-ticket](create-ticket/SKILL.md). Not a gap.
+- **staff-campaign** and **staff-execute**: ported as
+  [campaign](campaign/SKILL.md) and
+  [campaign-execution](campaign-execution/SKILL.md). Not gaps.
+- **orchestrator and principal-engineer agents**: the orchestrator is ported as
+  [conductor](conductor/SKILL.md); the principal-engineer gate is folded into it
+  as the system-level check.
+
+What is not ported, and why:
+
+- **gdpr-review**: ported as a review lens, not a skill. It is
+  [packs/privacy](../packs/privacy/review.md), which binds to the repository's own
+  privacy document through the manifest. The product and jurisdiction facts stay in
+  that document.
+- **steward** (the Staff Engineer's stewardship survey, Mode A): no separate skill;
+  it is the [staff-survey](staff-survey/SKILL.md) skill. Not duplicated.
+- **design** (the Staff Engineer's design lens, Mode B and its persona): no separate
+  skill; it is the [review](review/SKILL.md) skill plus the survey skill. Its one
   distinct method, comparing against verified real code, is
   [cite-exemplar](cite-exemplar/SKILL.md).
-- **exemplar corpus** (the curated list of practitioners and their code): the
-  list itself is a product-and-stack asset naming particular people and
-  libraries, so it is not ported. Its method is
-  [cite-exemplar](cite-exemplar/SKILL.md).
-- **orchestrator, principal-engineer and partner agents**: the orchestrator is
-  ported as [conductor](conductor/SKILL.md); the principal-engineer gate is
-  folded into it as the system-level check. The partner agent was not
-  inspected beyond its registry line and is not ported.
+- **exemplar corpus** (the curated list of practitioners and their code): the list
+  is a product-and-stack asset naming particular people and libraries, so it is not
+  ported. Its method is [cite-exemplar](cite-exemplar/SKILL.md).
+- **partner agent**: it owns one product's partner integration (its API, its key
+  scheme, its moderation surface). Every rule in it is a fact about that product, so
+  there is no method to port; the general parts (authenticated inbound API,
+  validation, events) are covered by the stack lenses and the contract lens.
+- **security agent**: it builds one product's authentication, rate limiting and
+  scanner configuration. What is general is covered where it is checked: the
+  security axis of each stack lens, [privacy](../packs/privacy/review.md) for
+  personal data, and the platform lens for secrets and scanners. The build work
+  itself is the repository's.
+- **testing-coordinator agent**: it runs one product's twelve-layer test plan across
+  its environments. The method that is general is
+  [test-audit](test-audit/SKILL.md) and the [test-truth](../packs/test-truth/review.md)
+  lens; the layer list is a product decision and lives in that repository's documents.
+- **ux-reviewer**: it judges whether the rendered experience delivers one product's
+  stories and aesthetic. The story trace is step 7 of [review](review/SKILL.md); the
+  rendered-experience judgement needs a running application and a design intent that
+  only the repository has, so it is not ported as a lens. This is a gap, not a
+  decision that none is wanted.
+- **researcher agent**: a read-only subagent that gathers a task's context before
+  work starts. It has no method beyond reading the repository's documents, which
+  every skill here already does through the manifest, so it is not a skill.

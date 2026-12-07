@@ -72,6 +72,11 @@ Whatever you cannot read, say so. A requirement that depends on it is
      called a hypothesis. A change that alters a wait, a limit or a retry
      count while the cause is elsewhere is a mitigation, whatever it is called.
    - What the evidence shows is the requirement, and not something nearby.
+   - Try to refute it. Code that permits the behaviour is not proof of it, and a
+     test file that exists is not a test that asserts it. Ask what goes red if
+     the requirement stopped holding. Where the answer is nothing, the
+     requirement is not met by that evidence: say which change would break it
+     and which suite would stay green.
 
 4. **Give each requirement a status.**
    - **met**: evidence of the first two kinds, checked as above. Evidence of the

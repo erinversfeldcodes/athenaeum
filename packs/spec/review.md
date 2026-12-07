@@ -116,5 +116,6 @@ A ticket is closed only when every item that affects it is resolved.
   the description names and leaves open.
 - **P3**: a description that says less than it could.
 
-A P2 finding does not block unless the repository's manifest says this lens's P2
-findings block.
+A P2 finding does not block, because this lens does not say it does. Whether the lens
+blocks at all is `blocking` in its own front matter; a repository's manifest cannot
+change either.

@@ -137,5 +137,6 @@ test that waits for it is guessing about a system it could have asked.
 This lens has no P0 of its own. A required test that is absent altogether is a
 P0 of the requirements audit, not of this lens.
 
-A P2 finding does not block unless the repository's manifest says this lens's P2
-findings block.
+A P2 finding does not block, because this lens does not say it does. Whether the lens
+blocks at all is `blocking` in its own front matter; a repository's manifest cannot
+change either.
