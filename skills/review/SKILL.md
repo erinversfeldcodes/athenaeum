@@ -132,8 +132,12 @@ gate results in step 4.
     - `failed` when the approach cannot be revised into shape, a required item
       is missing, or there is a critical flaw. It carries a P0 finding.
 
-    Every finding has evidence: a file and line, or a command's output. A
-    blocking finding says what to change. If you cannot cite evidence, you have
+    Every finding has evidence, and the evidence names the place as
+    `path:line` or `path:start-end` (for example `src/fetch.rs:40` or
+    `src/fetch.rs:40-44`), then says what is there, or gives a command's output
+    that points to such a place. A file with no line is not enough: a finding
+    whose evidence names the file but no line cannot be checked against the
+    change. A blocking finding says what to change. If you cannot cite evidence, you have
     an impression, not a finding: look until you have the evidence or drop it.
 
     Try to refute each claim the change or its description makes; do not look

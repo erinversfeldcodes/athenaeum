@@ -34,10 +34,29 @@ blocks it, or ask for a revision without saying what to revise.
 | `P2` | Should be fixed. | Only if the lens says so |
 | `P3` | A nit. | No |
 
-Every finding has `evidence`: a file and line, or the output of a command. A
-finding without evidence is an opinion and is rejected. A blocking finding also
-has a `revision`, what to change, so whoever revises is told rather than left to
-guess.
+Every finding has `evidence`: the place it was seen, and what is there. The
+place is written `path:line` or, for a span, `path:start-end`, for example
+`src/fetch.rs:40` or `src/fetch.rs:40-44`. A file with no line is not enough,
+because a reader cannot tell which line is meant and a tool that checks the
+evidence against the change cannot either. Where the evidence is the output of a
+command, give the command and the output, and still name the file and line the
+output points to. A finding without evidence is an opinion and is rejected. A
+blocking finding also has a `revision`, what to change, so whoever revises is
+told rather than left to guess.
+
+Evidence that names the place:
+
+- `src/fetch.rs:40 drops the error from parse with let _ =.`
+- `src/fetch.rs:40-44 builds the query from the request path.`
+
+Evidence that does not, and so is not enough for a blocking finding:
+
+- `src/fetch.rs drops an error.` (no line)
+- `the fetch module discards errors.` (no file)
+
+The schema holds `evidence` as free text, so this rule is stated here and in the
+review skill, not enforced by the schema. `location` carries the same place as
+data when the finding is about one place.
 
 ## The commit
 
