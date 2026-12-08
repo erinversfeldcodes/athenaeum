@@ -91,7 +91,7 @@
           "minLength": 1
         },
         "evidence": {
-          "description": "What was seen: a file and line, or the output of a command. A finding without evidence is an opinion, and a reader must not act on it.",
+          "description": "What was seen: the place, written `path:line` or `path:start-end`, and what is there, or the output of a command. A finding about code or text names its file and a line; a file with no line is not enough. A finding without evidence is an opinion, and a reader must not act on it.",
           "type": "string",
           "minLength": 1
         },

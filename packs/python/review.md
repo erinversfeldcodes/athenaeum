@@ -41,6 +41,13 @@ whatever the file is generated from, and the next generation will undo it.
   deprecated event hooks. Importing a module has no side effects.
 - Settings are read once, from the environment, into a typed object. A value read
   from the environment deep inside a function is a finding.
+- A quantity that must be exact, such as money, is an integer in its smallest
+  unit or a `Decimal`, never a float. Holding, summing or rounding it as a float
+  gives a wrong answer for some inputs, and a model field typed `float` for it
+  carries the error across the boundary. Example: `total: float = sum(i.price
+  for i in items)` with `price` read as `19.99` is wrong in the last digits and
+  rounds the wrong way at half a unit; keep `price_cents: int` and sum the
+  integers, or use `Decimal` with an explicit rounding mode.
 
 ### 2. Boundaries and errors (judgement)
 
@@ -119,7 +126,8 @@ whatever the file is generated from, and the next generation will undo it.
   secret in the source or a log; outside input that reaches a shell, a file path,
   or an address unchecked; a required item the ticket names that is
   missing.
-- **P1**: a hand edit to a generated file, which a later generation will silently
+- **P1**: money or another exact quantity held, summed or rounded as a float; a
+  hand edit to a generated file, which a later generation will silently
   undo; a blocking call in async code; an outbound call with no timeout; a bare
   `except` that swallows an error; a stack trace returned to a caller; a body
   with no size limit; a test that makes a real external call or asserts nothing a wrong implementation
