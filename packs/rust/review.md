@@ -115,7 +115,8 @@ A panic in a library is a crash in somebody else's process.
 
 - **P0**: a panic that outside input can reach; `unsafe` with no justification; a
   credential in the source; a required item the ticket names that is missing.
-- **P1**: `unwrap()` or `expect()` in library code on a value that can fail; a
+- **P1**: money or another exact quantity held, summed or rounded as a float;
+  `unwrap()` or `expect()` in library code on a value that can fail; a
   discarded error; a blocking call in async code; an outbound request with no
   timeout; a change that adds or lengthens a wait, queue, limit or timeout on a
   request path and leaves the caller to guess what happened; a test that makes a
