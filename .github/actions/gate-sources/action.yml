@@ -1,0 +1,22 @@
+name: Gate sources
+description: >-
+  Checks Hephaestium out at the one commit the evaluation gate is pinned to, into .gate/hephaestium
+  (its frozen corpora and thresholds under evals/, its scripts under scripts/). Used by every job of
+  ci.yml and release.yml that replays or checks a gate report, so the pin is held here and nowhere
+  else. Move it by a pull request when the corpora or the thresholds change in Hephaestium: a report
+  made under other thresholds or another frozen corpus is refused by scripts/gate.sh, so a stale pin
+  fails the gate and does not weaken it. The caller has checked this repository out.
+
+runs:
+  using: composite
+  steps:
+    - name: Check Hephaestium out at the pinned commit
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        repository: erinversfeldcodes/hephaestium
+        ref: 7cdaf75fdcea7299a5c255d479ddc44e2b0a9698
+        path: .gate/hephaestium
+        sparse-checkout: |
+          evals
+          scripts
+        persist-credentials: false
