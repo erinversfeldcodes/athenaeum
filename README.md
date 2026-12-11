@@ -86,6 +86,13 @@ creates the `v<version>` tag and a GitHub release with notes. That tag is what
 a lock pins. The rule is recorded in Hephaestium's
 [ADR-0008](https://github.com/erinversfeldcodes/hephaestium/blob/main/docs/adr/0008-versions-come-from-conventional-commits.md).
 
+A change that would release and alters what a release ships (skills, packs and
+the rest of the content, not tests or documents) is first replayed against the
+current release by Hephaestium's evaluation, and one shown worse is not
+merged or released. [RELEASING.md](./RELEASING.md) says what is measured, the
+secret and environment a person sets up, what a gate costs, how to dry-run it
+and what a failed gate means.
+
 ## Feedback
 
 Bug reports and ideas are welcome as issues. Pull requests from outside are not

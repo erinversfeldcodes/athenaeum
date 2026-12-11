@@ -2,7 +2,8 @@ name: CI
 
 on:
   pull_request:
-    types: [opened, edited, reopened, synchronize]
+    # A draft is not gated, so marking it ready starts the run that gates it.
+    types: [opened, edited, reopened, synchronize, ready_for_review]
   push:
     branches: [main]
 
@@ -134,9 +135,96 @@ jobs:
       - name: The files and workflows satisfy the baseline
         run: heph baseline check
 
+  # The gate's own decisions and the shape of its workflows, which are run here and spend nothing:
+  # what is shipped, which pull requests are gated, what a release refuses, and that the workflows
+  # bound the replay, contain the credential and block the merge.
+  gate-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The gate accepts what it should and refuses the rest
+        run: scripts/test-gate.sh
+      - name: The gate workflows have the shape that keeps the replay bounded
+        run: scripts/check-gate-workflow.sh
+      - name: That check refuses each fault planted in a copy of them
+        run: scripts/test-check-gate-workflow.sh
+
+  # The evaluation gate as a condition of the merge. A pull request that would release (its title,
+  # which a squash merge makes the commit's message, or one of its commits is a feat, a fix, a perf
+  # or a breaking change) and changes what a release ships (scripts/gate.sh) has its checkout
+  # replayed against the latest release of this repository within a budget, on Hephaestium's frozen
+  # corpora, and the merge waits for it through `ci`. Anything else passes here at no cost, and so
+  # does a pull request whose shipped content already has a passing report stored. A pass is stored
+  # on the gate-reports branch under the shipped content's digest, which a squash or rebase merge
+  # leaves the same, so the release made from the merge reuses it. This runs only once the cheaper
+  # checks have passed, and a newer push to the pull request cancels it (the budget bounds what that
+  # wastes). A draft is gated when it is marked ready. The job always runs, since `ci` accepts
+  # nothing but success; scripts/gate.sh decide says whether anything is done. A pull request from a
+  # fork or from Dependabot has no credential: one that needs the gate fails saying so. See
+  # RELEASING.md.
+  gate:
+    needs: [docs, commits, rust, skills, baseline, gate-checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment: release-gate
+    # Write, for the report this job stores on the gate-reports branch, and for nothing else.
+    permissions:
+      contents: write
+    concurrency:
+      group: gate-${{ github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: true
+    env:
+      BUDGET: ${{ vars.HEPH_GATE_BUDGET_USD || '12' }}
+      RUN_BUDGET: ${{ vars.HEPH_GATE_RUN_BUDGET_USD || '1.00' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/gate-sources
+      - id: decide
+        name: Does this pull request need the gate, and is it already answered
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          NO_SECRETS: ${{ github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]' }}
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/gate.sh decide
+      - name: Replay the corpora and gate the candidate
+        if: steps.decide.outputs.run == 'true'
+        uses: ./.github/actions/gate-replay
+        with:
+          budget: ${{ env.BUDGET }}
+          run-budget: ${{ env.RUN_BUDGET }}
+          agent-token: ${{ secrets.HEPH_GATE_AGENT_TOKEN }}
+          claude-code-version: 2.1.341
+          commit: ${{ github.event.pull_request.head.sha }}
+          digest: ${{ steps.decide.outputs.digest }}
+          tag: v0.0.0-pull-request
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.decide.outputs.run == 'true'
+        with:
+          name: gate-evidence
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Store the passing report for this content
+        if: steps.decide.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.decide.outputs.digest }}
+        run: .gate/hephaestium/scripts/store-gate-report.sh "$DIGEST" "$RUNNER_TEMP/evidence/gate-report.json" "$RUNNER_TEMP/evidence/results.json"
+
   ci:
     if: always()
-    needs: [docs, commits, contracts, pack, rust, skills, baseline]
+    needs: [docs, commits, contracts, pack, rust, skills, baseline, gate-checks, gate]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

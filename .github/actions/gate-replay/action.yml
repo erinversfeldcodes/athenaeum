@@ -1,0 +1,221 @@
+name: Evaluation gate replay
+description: >-
+  Replays Hephaestium's frozen corpora through this checkout (the candidate) and the latest release
+  of this repository (the current), both run by the published heph release and its executor, within
+  a budget; gates each corpus against the thresholds, and writes one gate report, the replay's
+  results and the gate's lines to $RUNNER_TEMP/evidence. Used by the pull request's gate in ci.yml
+  and the release's gate in release.yml, so the two cannot drift. The caller has checked this
+  repository out with its tags and the sources with the gate-sources action, and uploads the
+  evidence directory whatever happened.
+
+inputs:
+  budget:
+    description: Dollars the whole gate may spend, shared by the corpora in turn
+    required: true
+  run-budget:
+    description: Dollars one run may spend
+    required: true
+  agent-token:
+    description: The credential the agent runs with; it reaches the replay step and no other
+    required: true
+  claude-code-version:
+    description: The Claude Code CLI version to install, pinned
+    required: true
+  commit:
+    description: The commit being evaluated, recorded in the report
+    required: true
+  digest:
+    description: The shipped digest of that commit (scripts/gate.sh shipped-digest)
+    required: true
+  tag:
+    description: The tag the report is checked for, as the release's own check reads it
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: The budgets are numbers
+      shell: bash
+      env:
+        BUDGET: ${{ inputs.budget }}
+        RUN_BUDGET: ${{ inputs.run-budget }}
+      run: |
+        for value in "$BUDGET" "$RUN_BUDGET"; do
+          if ! [[ $value =~ ^[0-9]+(\.[0-9]+)?$ ]] || [[ $value =~ ^0+(\.0+)?$ ]]; then
+            echo "a budget must be a positive number of dollars, not '$value'" >&2
+            exit 1
+          fi
+        done
+        echo "the gate may spend \$$BUDGET, and one run \$$RUN_BUDGET"
+    # The published release, checked against its SHA256SUMS: the gate measures Athenaeum, so the
+    # tool that measures is not built from anything here.
+    - name: Install the latest published heph release
+      shell: bash
+      run: |
+        export HEPH_INSTALL_ROOT="$RUNNER_TEMP/heph-release"
+        installed=$(.gate/hephaestium/scripts/install-release.sh --print-env latest)
+        bin=$(sed -n 's/^export HEPH_BIN=//p' <<<"$installed")
+        executor=$(sed -n 's/^export HEPH_EXECUTOR=//p' <<<"$installed")
+        [[ -x $bin && -x $executor ]] || { echo "the latest release has no heph and executor" >&2; exit 1; }
+        # An arm that is an Athenaeum checkout is a feature of the replay command: a release without
+        # it would refuse the arm, so say so before anything is spent.
+        usage=$("$bin" eval 2>&1 || true)
+        if ! grep -q 'athenaeum=DIR' <<<"$usage"; then
+          echo "the latest heph release ($("$bin" --version 2>&1 | head -n1)) does not know the athenaeum arm: release Hephaestium's change first (RELEASING.md)" >&2
+          exit 1
+        fi
+        {
+          echo "GATE_HEPH=$bin"
+          echo "GATE_EXECUTOR=$executor"
+        } >> "$GITHUB_ENV"
+        echo "heph is $("$bin" --version 2>&1 | head -n1)"
+    - name: Take the current release of Athenaeum from the latest tag
+      shell: bash
+      run: |
+        previous=$(git tag --list 'v[0-9]*' --sort=-v:refname | head -n1)
+        if [[ -z $previous ]]; then
+          echo "there is no earlier release to compare the candidate with: record an override for the first release (RELEASING.md)" >&2
+          exit 1
+        fi
+        current="$RUNNER_TEMP/athenaeum-$previous"
+        mkdir -p "$current"
+        git archive "$previous" | tar -x -C "$current"
+        {
+          echo "PREVIOUS_TAG=$previous"
+          echo "CURRENT_CHECKOUT=$current"
+        } >> "$GITHUB_ENV"
+        echo "the current release is $previous"
+    # Pinned, so that the agent a gate measures is not whatever was published last.
+    - name: Install the pinned Claude Code CLI
+      shell: bash
+      env:
+        CLAUDE_CODE_VERSION: ${{ inputs.claude-code-version }}
+      run: |
+        npm install --prefix "$RUNNER_TEMP/claude-code" --no-audit --no-fund "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+        echo "$RUNNER_TEMP/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
+        "$RUNNER_TEMP/claude-code/node_modules/.bin/claude" --version
+    # The only step that holds the credential, and it is never printed. The replay hands it to the
+    # agent process by name and to nothing else. Each corpus is replayed in turn with what the
+    # earlier ones left of the budget; one that has no budget left is not replayed and the gate
+    # fails it as having no results. A replay that stopped on its budget has results, and the gate
+    # fails it as incomplete.
+    - name: Replay the corpora through the candidate and the current release
+      shell: bash
+      env:
+        CLAUDE_CODE_OAUTH_TOKEN: ${{ inputs.agent-token }}
+        BUDGET: ${{ inputs.budget }}
+        RUN_BUDGET: ${{ inputs.run-budget }}
+      run: |
+        if [[ -z $CLAUDE_CODE_OAUTH_TOKEN ]]; then
+          echo "the secret HEPH_GATE_AGENT_TOKEN is not set in the release-gate environment (RELEASING.md)" >&2
+          exit 1
+        fi
+        spent=0
+        missing=()
+        for spec in lenses-v2:1 synthetic:1 integrity-v2:1; do
+          corpus=${spec%%:*}
+          repeat=${spec##*:}
+          out="$RUNNER_TEMP/replay/$corpus"
+          remaining=$(awk -v b="$BUDGET" -v s="$spent" 'BEGIN { printf "%.4f", b - s }')
+          if ! awk -v r="$remaining" -v c="$RUN_BUDGET" 'BEGIN { exit !(r >= c) }'; then
+            echo "\$$spent of \$$BUDGET is spent: $corpus is not replayed, and the gate fails without its results"
+            missing+=("$corpus")
+            continue
+          fi
+          set +e
+          "$GATE_HEPH" eval replay --corpus ".gate/hephaestium/evals/$corpus" \
+            --arm "candidate=executor=$GATE_EXECUTOR,athenaeum=$PWD" \
+            --arm "current=executor=$GATE_EXECUTOR,athenaeum=$CURRENT_CHECKOUT" \
+            --repeat "$repeat" --budget-usd "$remaining" --run-budget-usd "$RUN_BUDGET" \
+            --model sonnet --agent-env CLAUDE_CODE_OAUTH_TOKEN --out "$out"
+          status=$?
+          set -e
+          echo "the replay of $corpus ended with status $status"
+          if [[ ! -f $out/results.json ]]; then
+            missing+=("$corpus")
+            continue
+          fi
+          spent=$(jq -n --argjson spent "$spent" --slurpfile results "$out/results.json" '$spent + $results[0].spent_usd')
+        done
+        if ((${#missing[@]} > 0)); then
+          echo "the replay left no results for: ${missing[*]}" >&2
+          exit 1
+        fi
+    - name: Report and gate each corpus against the thresholds
+      shell: bash
+      env:
+        COMMIT: ${{ inputs.commit }}
+        BUDGET: ${{ inputs.budget }}
+        RUN_BUDGET: ${{ inputs.run-budget }}
+      run: |
+        # From a directory that is not a repository, so that heph does not work out a digest of
+        # shipped content by Hephaestium's rule: the digest of this repository's is gate.sh's.
+        cd "$RUNNER_TEMP"
+        mkdir -p gate
+        failed=()
+        {
+          echo "## Evaluation gate for $COMMIT"
+          echo
+          echo "Budget \$$BUDGET for the gate, \$$RUN_BUDGET for one run, against $PREVIOUS_TAG."
+        } >> "$GITHUB_STEP_SUMMARY"
+        for corpus in lenses-v2 synthetic integrity-v2; do
+          results="replay/$corpus/results.json"
+          "$GATE_HEPH" eval report --results "$results" --baseline current | tee "replay/$corpus/report.txt"
+          set +e
+          "$GATE_HEPH" eval gate --results "$results" \
+            --candidate candidate --current current \
+            --thresholds "$GITHUB_WORKSPACE/.gate/hephaestium/evals/thresholds.toml" \
+            --candidate-commit "$COMMIT" --report-out "gate/$corpus.json" | tee "replay/$corpus/gate.txt"
+          status=${PIPESTATUS[0]}
+          set -e
+          [[ $status -eq 0 ]] || failed+=("$corpus")
+          {
+            echo
+            echo "### $corpus"
+            echo
+            echo '```'
+            cat "replay/$corpus/gate.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+        done
+        if ((${#failed[@]} > 0)); then
+          echo "the gate failed on: ${failed[*]}" >&2
+          exit 1
+        fi
+    - name: One report for the corpora, and the check a release makes of it
+      shell: bash
+      env:
+        COMMIT: ${{ inputs.commit }}
+        DIGEST: ${{ inputs.digest }}
+        BUDGET: ${{ inputs.budget }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        pin=$(git -C .gate/hephaestium rev-parse HEAD)
+        export GATE_EVALS_DIR="$PWD/.gate/hephaestium/evals"
+        scripts/gate.sh combine --commit "$COMMIT" --digest "$DIGEST" --previous "$PREVIOUS_TAG" \
+          --budget "$BUDGET" --hephaestium "$pin" \
+          "$RUNNER_TEMP/gate/lenses-v2.json" "$RUNNER_TEMP/gate/synthetic.json" "$RUNNER_TEMP/gate/integrity-v2.json" \
+          > "$RUNNER_TEMP/gate-report.json"
+        # The report must be one the release accepts, whatever the gate printed.
+        scripts/gate.sh check --report "$RUNNER_TEMP/gate-report.json" "$TAG" "$COMMIT"
+    - name: Collect the report and the results
+      if: always()
+      shell: bash
+      run: |
+        evidence="$RUNNER_TEMP/evidence"
+        mkdir -p "$evidence"
+        [[ -f $RUNNER_TEMP/gate-report.json ]] && cp "$RUNNER_TEMP/gate-report.json" "$evidence/gate-report.json"
+        for corpus in lenses-v2 synthetic integrity-v2; do
+          for file in results.json report.txt gate.txt; do
+            [[ -f $RUNNER_TEMP/replay/$corpus/$file ]] && cp "$RUNNER_TEMP/replay/$corpus/$file" "$evidence/$corpus.$file"
+          done
+        done
+        # The results of the corpora in one file, by corpus, as the store keeps them.
+        results=()
+        for corpus in lenses-v2 synthetic integrity-v2; do
+          [[ -f $RUNNER_TEMP/replay/$corpus/results.json ]] && results+=("$RUNNER_TEMP/replay/$corpus/results.json")
+        done
+        if ((${#results[@]} > 0)); then
+          jq -n 'reduce inputs as $r ({}; . + {($r.corpus): $r})' "${results[@]}" > "$evidence/results.json"
+        fi
+        true

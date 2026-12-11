@@ -9,3 +9,4 @@ target/
 _build/
 deps/
 node_modules/
+.gate/
