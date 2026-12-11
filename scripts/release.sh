@@ -8,6 +8,9 @@
 #   release.sh lint      check the commit subjects read on stdin
 #   release.sh check-version BINARY VERSION
 #                        fail unless BINARY --version reports VERSION
+#   release.sh would-release MESSAGE...
+#                        exit 0 when any commit message would bump the version (feat, fix, perf or
+#                        a breaking change), 1 when none would
 #
 # A breaking change (`type!:` or a BREAKING CHANGE footer) bumps the major
 # version, feat the minor, fix and perf the patch. Other types (docs, test,
@@ -133,13 +136,30 @@ check_version() {
   return 1
 }
 
+# Whether any of the commit messages given would bump the version, the way `version` reads them. A
+# squash merge's message is the pull request's title.
+would_release() {
+  local message
+  if (($# == 0)); then
+    echo "usage: release.sh would-release MESSAGE..." >&2
+    return 2
+  fi
+  for message in "$@"; do
+    if (($(bump_of "$message") > 0)); then
+      return 0
+    fi
+  done
+  return 1
+}
+
 case ${1:-} in
   version) version ;;
   notes) notes ;;
   lint) lint ;;
   check-version) check_version "${2:-}" "${3:-}" ;;
+  would-release) would_release "${@:2}" ;;
   *)
-    echo "usage: release.sh version|notes|lint|check-version BINARY VERSION" >&2
+    echo "usage: release.sh version|notes|lint|check-version BINARY VERSION|would-release MESSAGE..." >&2
     exit 2
     ;;
 esac
