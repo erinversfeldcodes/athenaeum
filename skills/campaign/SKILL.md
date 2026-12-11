@@ -3,6 +3,7 @@ name: campaign
 description: Survey a whole repository, or a named part of it, against what it is for, and produce one sequenced remediation plan with its tickets filed. The plan clusters findings by root cause and orders them into waves that respect dependencies. Use when asked for a plan to bring a codebase up to standard, before a large refactor or a new phase, or when the same defect keeps appearing in unrelated places. It produces a plan and tickets, never changes to the product.
 ---
 
+
 # campaign
 
 A review ends at a local verdict. A campaign runs many of them across the
