@@ -1,0 +1,11 @@
+# violates: $.worker.image pattern
+# No registry host: `heph-worker:1.0` would be looked up in whatever registry the machine defaults to.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = "heph-worker:1.0"

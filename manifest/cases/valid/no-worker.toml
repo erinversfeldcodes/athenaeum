@@ -1,0 +1,7 @@
+# A manifest that names no worker image stays valid: the reader uses the base image.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+

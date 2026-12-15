@@ -1,0 +1,8 @@
+# violates: $ additionalProperties
+# `image` at the top level, with no `[worker]` table, is an unknown key.
+schema_version = 0
+image = "ghcr.io/erinversfeldcodes/heph-worker-gazebolang:0.138.0"
+
+[components.app]
+root = "."
+paths = ["**"]

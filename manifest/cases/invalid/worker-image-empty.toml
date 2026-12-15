@@ -1,0 +1,11 @@
+# violates: $.worker.image pattern
+# An empty string names no image.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = ""

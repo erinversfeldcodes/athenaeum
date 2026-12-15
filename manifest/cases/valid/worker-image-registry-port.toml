@@ -1,0 +1,10 @@
+# A registry host with a port, and a tag together with a digest.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = "registry.example.com:5000/team/sub/worker:1.2@sha256:0000000000000000000000000000000000000000000000000000000000000000"

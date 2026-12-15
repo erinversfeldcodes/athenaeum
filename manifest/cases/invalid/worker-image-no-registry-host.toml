@@ -1,0 +1,11 @@
+# violates: $.worker.image pattern
+# A namespace and name with no registry host (`erinversfeldcodes` is not a host).
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = "erinversfeldcodes/heph-worker-gazebolang:0.138.0"

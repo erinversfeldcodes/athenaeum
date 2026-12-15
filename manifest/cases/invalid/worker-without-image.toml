@@ -1,0 +1,10 @@
+# violates: $.worker required
+# A `[worker]` table that names no image says nothing.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]

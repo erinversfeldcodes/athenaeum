@@ -1,0 +1,10 @@
+# A repository names the image its runs happen in: registry-qualified, with a tag.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = "ghcr.io/erinversfeldcodes/heph-worker-gazebolang:0.138.0"
