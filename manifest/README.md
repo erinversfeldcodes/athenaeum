@@ -25,6 +25,7 @@ Version 0 holds only what something reads today.
 | `branch` | How a ticket's branch is named: a `template` containing `{key}`, and optionally `{slug}`. |
 | `default_branch` | The name of the repository's default branch, for a skill that has to name it. |
 | `stack` | A stack the repository can run to prove a change by using it: how it is started, reached and stopped, the services and secrets it needs, and one journey through it that leaves evidence. |
+| `worker` | The image a run for this repository happens in, when the repository has its own: one `image`, a registry-qualified OCI reference with a tag or a digest. |
 | `docs` | Where the documents a skill may need are kept: architecture, stories, mapping, decisions, goals, `privacy`, the one document that binds the privacy review (personal data inventory, erasure routine, processors, retention), `testing`, the testing standard, `story_id`, the shape of a story's identifier, `phases`, `plans`, `ticket_template` and `campaigns`. |
 
 ## Testing only what changed
@@ -35,6 +36,34 @@ component's root are appended to it as arguments. The paths are relative to
 the component's root, not the repository's. It is not run when no file of the
 component changed. `test` is unchanged: it still runs the component's whole
 suite.
+
+## The repository's own worker image
+
+Athenaeum keeps no decision records of its own, so the decision is here.
+
+`worker` is an optional table with one required key, `image`: the OCI
+reference of the worker image the repository builds and publishes, such as
+`ghcr.io/erinversfeldcodes/heph-worker-gazebolang:0.138.0` or the same name
+followed by `@sha256:` and 64 hex digits. A toolchain is a fact about one
+product, so it lives in that product's repository, and the manifest says where.
+
+- **Registry-qualified.** The first part is a registry host: a name with a dot
+  or a port, or `localhost`. A bare `name:tag` would be looked up in whatever
+  registry the machine defaults to, so it is refused.
+- **A tag or a digest.** A reference with neither means `latest`, which names a
+  different image each time it moves, so it is refused. A digest pins the exact
+  content; a tag and a digest together are allowed.
+- **No whitespace, and not empty.** The reference is passed on to a container
+  runtime and must stay one word.
+- **Absent means the reader's base image.** A manifest without `worker` stays
+  valid, so this is a `feat`, not a breaking change.
+- **One field, on purpose.** Whether the image is built on a base image the
+  reader accepts is the reader's check, from a label on the image, and is not
+  repeated here as a version in the manifest, where it could disagree with the
+  image. A second key is added when something reads it.
+
+The image runs under the reader's own limits. Naming one widens nothing; that
+is the reader's rule and is not stated by the schema.
 
 Review policy, workspace bootstrap and the drive are not in version 0. Each is
 added when something reads it.

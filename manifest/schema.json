@@ -33,6 +33,7 @@
     },
     "branch": { "$ref": "#/$defs/branch" },
     "stack": { "$ref": "#/$defs/stack" },
+    "worker": { "$ref": "#/$defs/worker" },
     "default_branch": {
       "description": "The name of the repository's default branch, for a skill that has to name it. Absent means the reader finds it from the code host.",
       "type": "string",
@@ -242,6 +243,19 @@
               "items": { "$ref": "#/$defs/path" }
             }
           }
+        }
+      }
+    },
+    "worker": {
+      "description": "The container image a run for this repository happens in, when the repository has its own. Absent means the reader uses its base image. Whether the image is built on a base the reader accepts is for the reader to check, from the image itself, and is not stated here.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["image"],
+      "properties": {
+        "image": {
+          "description": "The OCI reference of the repository's own worker image: a registry host (a name with a dot or a port, or `localhost`), a repository path, and a tag, a digest or both, such as `ghcr.io/owner/name:1.2.3` or `ghcr.io/owner/name@sha256:<64 hex digits>`. A name with no registry host, no tag and no digest (which would mean `latest`), an empty string and anything with whitespace are refused.",
+          "type": "string",
+          "pattern": "^(?:localhost(?::[0-9]{1,5})?|(?=[^/]*[.:])[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?(?::[0-9]{1,5})?)/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*(?:/[a-z0-9]+(?:(?:[._]|__|-+)[a-z0-9]+)*)*(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}(?:@sha256:[a-f0-9]{64})?|@sha256:[a-f0-9]{64})$"
         }
       }
     },
