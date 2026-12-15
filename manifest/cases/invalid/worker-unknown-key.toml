@@ -1,0 +1,12 @@
+# violates: $.worker additionalProperties
+# `base` is not a key. The version a repository image is built on is read from an image label, not from the manifest.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = "ghcr.io/erinversfeldcodes/heph-worker-gazebolang:0.138.0"
+base = "0.138.0"

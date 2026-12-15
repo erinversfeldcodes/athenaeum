@@ -93,3 +93,52 @@ fn the_schema_and_the_example_are_the_files_in_the_repository() {
         std::fs::read_to_string(root.join("manifest/example.toml")).expect("the example")
     );
 }
+
+#[test]
+fn the_worker_image_cases_are_exposed_with_the_rule_each_breaks() {
+    let rejected = |name: &str| {
+        CASES
+            .iter()
+            .find(|case| case.name == name)
+            .unwrap_or_else(|| panic!("the {name} case to be exposed"))
+            .expectation
+    };
+
+    for (name, path, keyword) in [
+        ("worker-image-bare-name", "$.worker.image", "pattern"),
+        ("worker-image-no-registry-host", "$.worker.image", "pattern"),
+        ("worker-image-empty", "$.worker.image", "pattern"),
+        ("worker-image-with-whitespace", "$.worker.image", "pattern"),
+        (
+            "worker-image-without-tag-or-digest",
+            "$.worker.image",
+            "pattern",
+        ),
+        ("worker-image-not-a-string", "$.worker.image", "type"),
+        ("worker-image-outside-table", "$", "additionalProperties"),
+        ("worker-without-image", "$.worker", "required"),
+        ("worker-unknown-key", "$.worker", "additionalProperties"),
+    ] {
+        assert_eq!(
+            rejected(name),
+            Expectation::Rejected { path, keyword },
+            "{name}"
+        );
+    }
+
+    for name in [
+        "worker-image-tag",
+        "worker-image-digest",
+        "worker-image-registry-port",
+        "no-worker",
+    ] {
+        assert_eq!(rejected(name), Expectation::Accepted, "{name}");
+    }
+}
+
+#[test]
+fn the_schema_names_the_worker_table_and_its_one_field() {
+    assert!(athenaeum::manifest::SCHEMA.contains("\"worker\""));
+    assert!(athenaeum::manifest::EXAMPLE.contains("[worker]"));
+    assert!(athenaeum::manifest::EXAMPLE.contains("image = \""));
+}

@@ -1,0 +1,11 @@
+# violates: $.worker.image pattern
+# Whitespace would let a second word ride along into a command line.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = "ghcr.io/erinversfeldcodes/heph-worker-gazebolang:0.138.0 --privileged"

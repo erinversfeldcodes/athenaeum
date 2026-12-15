@@ -1,0 +1,11 @@
+# violates: $.worker.image pattern
+# No tag and no digest means `latest`, which names a different image every time it moves.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = "ghcr.io/erinversfeldcodes/heph-worker-gazebolang"

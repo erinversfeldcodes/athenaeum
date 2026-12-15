@@ -1,0 +1,11 @@
+# violates: $.worker.image type
+# A list of images is not one image.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = ["ghcr.io/erinversfeldcodes/heph-worker-gazebolang:0.138.0"]

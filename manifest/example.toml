@@ -64,6 +64,12 @@ result = "json"
 [branch]
 template = "heph/{key}-{slug}"
 
+# The image a run for this repository happens in, when the repository builds
+# its own on Hephaestium's base. Registry-qualified, with a tag or a digest.
+# Absent means the base image.
+[worker]
+image = "ghcr.io/example/api-worker:1.4.0"
+
 [docs]
 architecture = "docs/architecture.md"
 stories = ["docs/stories"]

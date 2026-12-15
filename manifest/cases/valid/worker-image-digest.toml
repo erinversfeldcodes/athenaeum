@@ -1,0 +1,10 @@
+# A digest instead of a tag pins the image to its exact content.
+schema_version = 0
+
+[components.app]
+root = "."
+paths = ["**"]
+
+
+[worker]
+image = "ghcr.io/erinversfeldcodes/heph-worker-gazebolang@sha256:0000000000000000000000000000000000000000000000000000000000000000"
