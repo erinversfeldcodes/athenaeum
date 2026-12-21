@@ -74,6 +74,15 @@ A claim that something exists or works cites how you know: a file and line, a
 command and its output, or something you observed. Reading code shows what it
 says, not what it does.
 
+## Skills adapted from outside sources
+
+These skills are adapted from permissively licensed outside repositories. Their
+notices are in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+
+| Source | Skills |
+|---|---|
+| mattpocock/skills (MIT) | [grilling](grilling/SKILL.md), [wayfinder](wayfinder/SKILL.md), [prototype](prototype/SKILL.md), [diagnosing-bugs](diagnosing-bugs/SKILL.md), [tdd](tdd/SKILL.md), [domain-modeling](domain-modeling/SKILL.md), [codebase-design](codebase-design/SKILL.md), [improve-codebase-architecture](improve-codebase-architecture/SKILL.md), [research](research/SKILL.md), [retro](retro/SKILL.md), [handoff](handoff/SKILL.md), [to-questionnaire](to-questionnaire/SKILL.md), [wait-what](wait-what/SKILL.md), [writing-for-agents](writing-for-agents/SKILL.md), [to-spec](to-spec/SKILL.md), [to-tickets](to-tickets/SKILL.md), [two-axis-review](two-axis-review/SKILL.md) |
+
 ## Source skills not ported
 
 [NOT-PORTED.md](NOT-PORTED.md) lists the skills and roles of the source

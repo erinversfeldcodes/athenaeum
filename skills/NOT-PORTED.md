@@ -51,3 +51,37 @@ What is not ported, and why:
 - **researcher agent**: a read-only subagent that gathers a task's context before
   work starts. It has no method beyond reading the repository's documents, which
   every skill here already does through the manifest, so it is not a skill.
+
+## Outside sources: skills not taken
+
+### mattpocock/skills
+
+Ported skills are listed in [the README](README.md). Not taken:
+
+- **grill-me**: a two-line alias that calls grilling. Duplicate of
+  [grilling](grilling/SKILL.md).
+- **grill-with-docs**: an alias that calls grilling and domain-modeling.
+  Duplicate of those two.
+- **ask-matt**: a router over the author's own skill set. Personal setup.
+- **setup-matt-pocock-skills**: one-time setup of the author's tracker and label
+  vocabulary. Personal setup; the manifest does this here.
+- **triage**: a state machine over one tracker's labels. Depends on a service
+  and on labels this repository's runtime owns.
+- **implement** and **implement-spec**: orchestrate subagents and worktrees to
+  build a spec. Duplicate of [conductor](conductor/SKILL.md) and
+  [campaign-execution](campaign-execution/SKILL.md).
+- **pr**: credits Dex Horthy's `show-me`, whose licence was not checked. Not
+  ported until it is. Overlaps [finalize-pr](finalize-pr/SKILL.md).
+- **wizard**: generates an interactive script for a person at a terminal and
+  browser. Needs a person present.
+- **teach**, **ea**, **loop-me**: personal assistant and learning setups.
+- **claude-handoff**: hands off to one host's background agents. Tool-specific;
+  [handoff](handoff/SKILL.md) is the neutral method.
+- **perfect-docs**, **setup-ts-deep-modules**, **software-factory**: in-progress
+  in the source, and tied to a documentation site, one language's tooling, or
+  the design of a factory this repository's runtime already is.
+- **writing-beats**, **writing-fragments**, **writing-shape**: the author's
+  personal writing process.
+- **git-guardrails-claude-code**, **migrate-to-shoehorn**,
+  **scaffold-exercises**: one host's hooks, one library, and course
+  scaffolding. Frozen in the source.
