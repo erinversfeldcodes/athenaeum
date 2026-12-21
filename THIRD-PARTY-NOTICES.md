@@ -124,3 +124,86 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## JuliusBrussee/caveman
+
+- Source: https://github.com/JuliusBrussee/caveman
+- Tag read: v5.1.0 (commit 35c0b3066f039a5e49f07faec2585270da15e37f), a tag after 3.0.0, from which
+  the whole repository is Apache-2.0. Nothing was taken from an earlier tag.
+- Licence: Apache-2.0, from the tag's `LICENSE` file (`LICENSING.md` confirms
+  Apache-2.0 from 3.0.0, with the pre-3.0.0 MIT text kept in `LICENSE-MIT`)
+- Copies of the tag's [LICENSE](third-party/caveman/LICENSE),
+  [NOTICE](third-party/caveman/NOTICE) and
+  [LICENSE-MIT](third-party/caveman/LICENSE-MIT) are kept in
+  `third-party/caveman/`. The third-party items the NOTICE lists belong to the
+  source's runtime, which was not taken; the NOTICE is kept whole.
+- Skills adapted from it (skill text only), with changes stated in each:
+  [terse-voice](skills/terse-voice/SKILL.md) (from `caveman`),
+  [terse-voice-ultra](skills/terse-voice-ultra/SKILL.md) (from `ultracave`),
+  [investigate-first](skills/investigate-first/SKILL.md),
+  [lean-build](skills/lean-build/SKILL.md),
+  [migration](skills/migration/SKILL.md),
+  [safe-refactor](skills/safe-refactor/SKILL.md),
+  [surgical-patch](skills/surgical-patch/SKILL.md),
+  [verify-and-stop](skills/verify-and-stop/SKILL.md)
+- Trademark: "Caveman" and its logo are trademarks of Julius Brussee. Apache-2.0
+  grants no trademark rights; the skills are renamed where the mark was the name,
+  and say they are not official.
+
+NOTICE, verbatim:
+
+```
+Caveman
+Copyright 2026 Julius Brussee
+
+Before Caveman 3.0.0, the parts of this repository outside the Engine-linked
+runtime were licensed under the MIT License (see LICENSING.md). Contributions
+made to those parts before 3.0.0 were received under the MIT License and remain
+available under it. Its copyright and permission notice is retained in
+LICENSE-MIT.
+
+This product includes third-party software:
+
+- engine/trim2/ embeds the pure-Go trim-2 model (Apache-2.0) and a Go-derived
+  math.Exp implementation under the BSD-3-Clause Go license; see
+  engine/trim2/LICENSE-go.
+
+- engine/pixel/ is a Go port of pxpipe (https://github.com/teamchong/pxpipe),
+  used under the MIT License.
+  Copyright (c) 2026 claude-image-proxy contributors
+
+- The glyph atlases embedded in engine/pixel/assets/ are rasterized from:
+  - Spleen 5x8, Copyright (c) 2018-2026, Frederic Cambus.
+    BSD 2-Clause License.
+  - GNU Unifont 16.0.04, dual-licensed under the SIL Open Font License 1.1 and
+    the GNU GPL version 2 (or later) with the GNU font-embedding exception.
+
+- browse/ links these MIT-licensed Go modules:
+  - github.com/chromedp/chromedp, Copyright (c) 2016-2025 Kenneth Shaw
+  - github.com/chromedp/cdproto, Copyright (c) 2016-2025 Kenneth Shaw
+  - github.com/chromedp/sysutil, Copyright (c) 2016-2017 Kenneth Shaw
+
+- The runtime binaries and the container image link third-party Go modules
+  under the MIT, BSD-3-Clause and Apache-2.0 licenses. Their license texts, and
+  the Go runtime's, ship with every binary release as
+  THIRD_PARTY_GO_LICENSES.tar.gz and in the image under /licenses/third_party/.
+
+- packages/cli/src/index.ts contains a port, with changes, of Qwen Code
+  0.22.3's MCP server and permission-rule matchers and its tool-name
+  normalization (https://github.com/QwenLM/qwen-code), used under the Apache
+  License, Version 2.0.
+  Copyright 2025 Google LLC
+  Copyright 2025 Qwen
+
+- The @caveman-ai/cli package bundles MIT-licensed npm packages
+  (@clack/prompts, @clack/core, sisteransi, fast-string-width,
+  fast-string-truncated-width, fast-wrap-ansi); see packages/cli/NOTICE.
+
+- extension/fonts/ holds the Geist and Geist Mono fonts,
+  Copyright (c) 2023 Vercel, in collaboration with basement.studio,
+  under the SIL Open Font License 1.1.
+
+Full license texts: engine/pixel/NOTICE, engine/pixel/assets/SPLEEN_LICENSE.txt,
+engine/pixel/assets/UNIFONT_LICENSE.txt, browse/NOTICE, packages/cli/NOTICE, and
+extension/fonts/GEIST_LICENSE.txt.
+```

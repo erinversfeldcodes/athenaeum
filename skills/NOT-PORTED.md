@@ -102,3 +102,24 @@ Ported: ponytail, ponytail-audit, ponytail-review and ponytail-debt. Not taken:
   rounds. Duplicate of the repository's runtime executor and
   [finalize-pr](finalize-pr/SKILL.md).
 - The status band, hooks and per-host rule copies: tooling for particular hosts.
+
+### JuliusBrussee/caveman (v5.1.0)
+
+Ported: caveman as [terse-voice](terse-voice/SKILL.md), ultracave as
+[terse-voice-ultra](terse-voice-ultra/SKILL.md), and six workflow skills. Not
+taken:
+
+- **megacave**: the same voice in Classical Chinese. Its own text says the
+  saving is small and noisy; a register for one reader's language.
+- **caveman-commit** and **caveman-review**: compressed commit messages and
+  one-line review findings. Commit messages follow the repository's own
+  conventions, and [review](review/SKILL.md) owns the review verdict.
+- **caveman-compress**: rewrites memory and steering files in the voice, which
+  would change text that lenses and contracts cite.
+- **caveman-stats**, **caveman-learn**, **caveman-optimize**, **caveman-manage**,
+  **caveman-setup**, **caveman-discover**, **caveman-evidence-review**: depend on
+  the source's hosted service, its proxy or one host's usage reports.
+- **caveman-help**, **cavecrew** and its agents, **caveman-explore**: reference
+  cards and delegation rules for the source's own commands and agents.
+- The runtime (proxy, engine, command line, browser tool, hooks): tooling, not
+  skill text.
