@@ -91,3 +91,14 @@ Ported skills are listed in [the README](README.md). Not taken:
 Only the skill text was taken, as [adhd-output](adhd-output/SKILL.md). Not
 taken: the always-on session hook, the install guides and host adapters, and the
 evaluation harness. They are tools and setup for particular hosts, not skill text.
+
+### DietrichGebert/ponytail
+
+Ported: ponytail, ponytail-audit, ponytail-review and ponytail-debt. Not taken:
+
+- **ponytail-gain**: displays the source's own benchmark figures. Not a method.
+- **ponytail-help**: a reference card for the source's own commands.
+- **ponytail-task-to-pr**: drives a ticket to a pull request with its own review
+  rounds. Duplicate of the repository's runtime executor and
+  [finalize-pr](finalize-pr/SKILL.md).
+- The status band, hooks and per-host rule copies: tooling for particular hosts.
