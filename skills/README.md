@@ -82,6 +82,7 @@ notices are in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
 | Source | Skills |
 |---|---|
 | mattpocock/skills (MIT) | [grilling](grilling/SKILL.md), [wayfinder](wayfinder/SKILL.md), [prototype](prototype/SKILL.md), [diagnosing-bugs](diagnosing-bugs/SKILL.md), [tdd](tdd/SKILL.md), [domain-modeling](domain-modeling/SKILL.md), [codebase-design](codebase-design/SKILL.md), [improve-codebase-architecture](improve-codebase-architecture/SKILL.md), [research](research/SKILL.md), [retro](retro/SKILL.md), [handoff](handoff/SKILL.md), [to-questionnaire](to-questionnaire/SKILL.md), [wait-what](wait-what/SKILL.md), [writing-for-agents](writing-for-agents/SKILL.md), [to-spec](to-spec/SKILL.md), [to-tickets](to-tickets/SKILL.md), [two-axis-review](two-axis-review/SKILL.md) |
+| ayghri/i-have-adhd (MIT) | [adhd-output](adhd-output/SKILL.md) |
 
 ## Source skills not ported
 

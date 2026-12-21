@@ -85,3 +85,9 @@ Ported skills are listed in [the README](README.md). Not taken:
 - **git-guardrails-claude-code**, **migrate-to-shoehorn**,
   **scaffold-exercises**: one host's hooks, one library, and course
   scaffolding. Frozen in the source.
+
+### ayghri/i-have-adhd
+
+Only the skill text was taken, as [adhd-output](adhd-output/SKILL.md). Not
+taken: the always-on session hook, the install guides and host adapters, and the
+evaluation harness. They are tools and setup for particular hosts, not skill text.
