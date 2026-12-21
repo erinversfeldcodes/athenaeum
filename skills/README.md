@@ -74,6 +74,18 @@ A claim that something exists or works cites how you know: a file and line, a
 command and its output, or something you observed. Reading code shows what it
 says, not what it does.
 
+## Skills adapted from outside sources
+
+These skills are adapted from permissively licensed outside repositories. Their
+notices are in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md).
+
+| Source | Skills |
+|---|---|
+| mattpocock/skills (MIT) | [grilling](grilling/SKILL.md), [wayfinder](wayfinder/SKILL.md), [prototype](prototype/SKILL.md), [diagnosing-bugs](diagnosing-bugs/SKILL.md), [tdd](tdd/SKILL.md), [domain-modeling](domain-modeling/SKILL.md), [codebase-design](codebase-design/SKILL.md), [improve-codebase-architecture](improve-codebase-architecture/SKILL.md), [research](research/SKILL.md), [retro](retro/SKILL.md), [handoff](handoff/SKILL.md), [to-questionnaire](to-questionnaire/SKILL.md), [wait-what](wait-what/SKILL.md), [writing-for-agents](writing-for-agents/SKILL.md), [to-spec](to-spec/SKILL.md), [to-tickets](to-tickets/SKILL.md), [two-axis-review](two-axis-review/SKILL.md) |
+| ayghri/i-have-adhd (MIT) | [adhd-output](adhd-output/SKILL.md) |
+| DietrichGebert/ponytail (MIT) | [ponytail](ponytail/SKILL.md), [ponytail-audit](ponytail-audit/SKILL.md), [ponytail-review](ponytail-review/SKILL.md), [ponytail-debt](ponytail-debt/SKILL.md) |
+| JuliusBrussee/caveman, v5.1.0 (Apache-2.0) | [terse-voice](terse-voice/SKILL.md), [terse-voice-ultra](terse-voice-ultra/SKILL.md), [investigate-first](investigate-first/SKILL.md), [lean-build](lean-build/SKILL.md), [migration](migration/SKILL.md), [safe-refactor](safe-refactor/SKILL.md), [surgical-patch](surgical-patch/SKILL.md), [verify-and-stop](verify-and-stop/SKILL.md) |
+
 ## Source skills not ported
 
 [NOT-PORTED.md](NOT-PORTED.md) lists the skills and roles of the source
