@@ -16,8 +16,12 @@ The result is a plan and the tickets that carry it. Building them is
 prose, or as labels no tracker knows, leaves someone to carry it by hand, so the
 last stage files real tickets.
 
-The conventions in [the skills README](../README.md) apply, in particular
-"When nobody can answer".
+It is run in the [staff engineer](../staff-engineer/SKILL.md)'s seat, whose
+tone, values, ladder, evidence standard, registers and rules apply and are not
+restated; its frame and sequencing follow the
+[principal engineer](../principal-engineer/SKILL.md)'s planning principles. The
+conventions in [the skills README](../README.md) apply, in particular "When
+nobody can answer".
 
 ## Input
 
@@ -71,9 +75,9 @@ conclusions; an unvisited surface caps every verdict about it at partial.
 
 ## Method that matters
 
-- **Use the thing before you judge it.** Start the repository's stack where it
-  declares one (`manifest:stack`) and walk the surfaces. A review of code alone
-  finds what the code says, not what the product does.
+- **Use the thing before you judge it**, as the persona says: first, every
+  surface, from the inventory. A review of code alone finds what the code says,
+  not what the product does.
 - **Cluster, do not list.** Concatenating each part's findings is not a plan. A
   root cause with its symptoms, and what fixing it is worth, is.
 - **A count has its members written down.** "About eighteen endpoints have no
@@ -84,10 +88,10 @@ conclusions; an unvisited surface caps every verdict about it at partial.
 - **A guard must prove it can fire.** A ticket that adds a gate, a check or a
   runner quotes the failing run of a planted violation in its done-when, and
   names what calls the runner.
-- **Sequence deliberately.** Deletions before refactors. Contracts before
-  consumers. Guarantees before the work that needs them, but only guarantees the
-  work keeps. Raising a test to a better level before retiring the tests it
-  replaces.
+- **Sequence deliberately**, in the order the planning principles give
+  (deletions, contracts, guarantees first), with two refinements a campaign
+  needs: only guarantees the work keeps go first, and a test is raised to a
+  better level before the tests it replaces are retired.
 - **Coverage honesty.** State what was surveyed, used, probed and skipped. A plan
   that implies completeness it lacks is dangerous, where an incomplete one that
   declares its edges is merely incomplete.

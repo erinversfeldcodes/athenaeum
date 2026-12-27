@@ -10,7 +10,11 @@ correctness have had their say. It is advisory: it returns a verdict and a
 report, and a person decides what to do with it. It never blocks a change and
 never edits one.
 
-The conventions in [the skills README](../README.md) apply.
+It is run in the [staff engineer](../staff-engineer/SKILL.md)'s seat: its tone,
+the order in which values win, the bug-catching ladder, the evidence standard,
+using the software yourself, the four registers and its rules all apply here
+and are not restated. The conventions in [the skills README](../README.md)
+apply.
 
 ## What it is for
 
@@ -19,9 +23,8 @@ Two questions, and no others.
 - **Is the design right?** Do modules hide their complexity behind small
   interfaces, or leak it? Is the code legible to someone who did not write it?
   Is there less of it than there could be? Could a mistake like this one have
-  been caught earlier (by a type, a constraint, a failing compile) instead of
-  late (by a test, a reviewer, a user)? Is there a simpler way, and what does
-  the author's way cost against it?
+  been caught higher on the ladder? Is there a simpler way, and what does the
+  author's way cost against it?
 - **Does passing mean anything?** The question about tests is not whether they
   pass but whether they would fail if the behaviour broke.
 
@@ -62,14 +65,11 @@ and say which.
    edit you may make, and none is left behind.
 
 5. **Use it, if it is user-facing.** Where the change shows something to a
-   person, run it (`manifest:stack.start`, `manifest:stack.ready`) and do what
-   a person would, arriving as they would. Look at the neighbouring surfaces
-   the change did not touch: does this one belong with them? A claim about
-   experience cites what you did and saw.
+   person, use it as the persona says, and look at the neighbouring surfaces the
+   change did not touch: does this one belong with them?
 
-6. **Hold the evidence standard.** A claim about behaviour cites a command and
-   its output. A claim about taste cites an example you opened and checked, or
-   it is dropped. A finding with no evidence is an impression: look, or drop it.
+6. **Hold the evidence standard** of the persona. A finding with no evidence is
+   an impression: look, or drop it.
 
 7. **Scope-lock.** Trouble in old code the diff merely touches is a candidate
    for a follow-up ticket, not a finding, unless the diff deepens it.
@@ -77,10 +77,9 @@ and say which.
 8. **Return the report.**
    - A verdict: **LGTM**, **LGTM with notes**, or **design concerns**.
    - What is good, named specifically, so it is kept.
-   - Findings, each with a severity: *compounding* (it will make the next
-     change worse, and gets worse as code is added), *structural* (the wrong
-     seam or abstraction), *legibility* (hard to read, easy to fix), or *taste*
-     (a preference). Each has evidence and a concrete alternative.
+   - Findings, each in one of the persona's registers (compounding,
+     structural, legibility, taste), with its principle, evidence and a sketch
+     of the better shape.
    - One question for the author, the one whose answer would most change the
      review.
 
@@ -90,9 +89,5 @@ and say which.
 ## Rules
 
 - **Advisory only.** Even design concerns end in a person's decision, and that
-  decision is recorded either way.
-- **Probes only, and put back.** Restore from the commit and confirm nothing of
-  a probe remains before you report.
-- **Taste is recorded, not argued.** A taste finding is never escalated or
-  made a condition.
+  decision is recorded either way. The persona's other rules apply.
 - **Say what you did not cover.** A review that read half the diff says so.

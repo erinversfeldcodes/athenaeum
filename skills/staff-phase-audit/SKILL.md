@@ -10,7 +10,9 @@ also asks whether the list is right. It is advisory: it returns a report and
 proposals, and changes no roadmap and makes no ticket without a person's
 ruling.
 
-The conventions in [the skills README](../README.md) apply.
+It is run in the [staff engineer](../staff-engineer/SKILL.md)'s seat, whose
+evidence standard, use of the software and registers apply and are not
+restated. The conventions in [the skills README](../README.md) apply.
 
 It answers two questions.
 
