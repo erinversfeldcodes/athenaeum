@@ -34,7 +34,12 @@ before any work. Work on the ticket's own branch
 
 1. Read the ticket, the repository's instructions and what its documents say
    about the area (`manifest:docs.architecture`, `manifest:docs.decisions`).
-2. Research with a delegate, broad tasks with another in parallel.
+   Plan in the seat of the [principal engineer](../principal-engineer/SKILL.md):
+   its planning principles (frame first, risk first, gates, reconcile before
+   building, sequencing) govern the plan below.
+2. Hand the context-gathering to a delegate running
+   [researcher](../researcher/SKILL.md), broad tasks to another in parallel, and
+   plan from its report, whose risks and open questions the plan must answer.
 3. Ask three questions before scoping any build:
    - **Is it already built elsewhere, and is the target the canonical
      surface?** The signal is usually already in view: a check that exists, a
@@ -49,10 +54,38 @@ before any work. Work on the ticket's own branch
      the ticket and file it separately. A story may not stay claimed and
      deferred.
    - **Does the done-when, and the test level it implies, actually prove the
-     goal?** Each box needs a proof at a level able to show it.
-4. Write the plan: phases with objectives, which are independent, the
-   specialist for each, the options considered with their trade-offs and a
-   recommendation, and open questions.
+     goal?** The done-when as filed is a starting point, not a specification.
+     Each box needs a proof at the lowest level able to show it, and the
+     deliverable's own mechanism (a fixture, a seed, a generator, a pipeline)
+     needs a test of its own, with its logic somewhere a test can reach. Run
+     [test-audit](../test-audit/SKILL.md) for a baseline. Then:
+     - **Amend the done-when in the ticket itself**, adding each missing box
+       with the evidence it will name, before writing the plan, so the gates
+       enforce the sufficient done-when and not the one as filed. Say what you
+       added at the plan stop.
+     - **Write a three-part proving gate for every box that claims a runtime or
+       deploy-time outcome** ("the job fills the table", "the metric appears on
+       the dashboard"). Being built and unit-tested does not show that a
+       delivery mechanism fires where it should. Name: **(a) the real signal**,
+       the exact thing observed (a non-empty response, a stored row, a rendered
+       value), not "the code exists" or "a unit test passes"; **(b) where it is
+       observed, at the far end**, the environment it must arrive in, not a
+       local stand-in; and **(c) the preconditions for it to fire**, the real
+       conditions under which the mechanism triggers (a committed change, a
+       flag, a time window). A precondition the observation cannot be made
+       without is a planning finding, raised now. Trace how the data physically
+       arrives, not only how it is read back, and assert the side effects and
+       the edge behaviour (empty state, boundaries, expiry) of that path.
+     - **State every cross-cutting lens's applicability.** Decide for yourself
+       whether the change touches what a cross-cutting lens covers (personal
+       data for [privacy](../../packs/privacy/review.md), a moved bound for
+       [system](../../packs/system/review.md)), and run it if so. **N/A is a
+       positive finding, stated with its reason** ("aggregate data only, no
+       personal fields"), never a step silently skipped.
+4. Write the plan: phases with objectives and each phase's proving gate, which
+   phases are independent, the specialist for each, **two to five approach
+   options, each with its trade-off against the others and a recommendation**
+   (the person may override it before building starts), and open questions.
 5. **Stop.** Show the plan and wait for approval. Once approved the scope is
    frozen: anything new found while building is a new ticket, except a defect in
    the approved scope.
@@ -69,7 +102,27 @@ before any work. Work on the ticket's own branch
 3. **Do not take a report on trust.** An idle or confident message is not a
    completion report; ask for one. When you fix something yourself, treat it as
    a report from someone else and check it the same way. Every claim needs its
-   evidence.
+   evidence. Before reading the specialist's report:
+   - **Build the evidence table yourself.** Take every done-when box from the
+     ticket, not from the report, and find in the diff the implementation's
+     place and the place of a test, new or changed in this diff, that exercises
+     it. "The tests pass" is never evidence: a box is met only when you can name
+     a test that would fail if the feature were removed. A box with no
+     implementation or no test sends the report back, as a revision cycle.
+   - **Build the spec-coverage table yourself.** Take every requirement the
+     ticket names and check the diff for it. Only then read the specialist's own
+     coverage claims, and use them solely to learn why something was left out
+     (a deferral, a blocker, a scope decision); their ticks are not evidence. A
+     requirement missing with no stated reason sends the report back. Give
+     your table to the reviewers: they must not be the first to notice a
+     missing requirement.
+   - **Check the tests are worth their tick.** With the evidence table complete,
+     have each cited test checked, as [test-audit](../test-audit/SKILL.md) and
+     the [test-truth](../../packs/test-truth/review.md) lens do it: it exists
+     where cited, it would fail if the behaviour were removed, it covers the
+     behaviour and not merely that the code ran, and the missing cases (the
+     unhappy path, a claimed idempotency, a unique constraint) are there. A test
+     that is weak or missing sends the report back, naming what to add.
 4. **Run the gates in order, each producing its own evidence**, and use none of
    the language of completion ("ready", "done", "next phase") until every
    applicable gate has passed:
@@ -86,18 +139,44 @@ before any work. Work on the ticket's own branch
 5. **Review** with [review](../review/SKILL.md), one lens per touched stack in
    parallel, giving each the gate output so it does not repeat what a gate
    caught. The verdict is approved or needs revision, and a person mediates the
-   report. A reviewer who returns "needs revision" twice is a stop.
+   report. A reviewer who returns "needs revision" twice is a stop. Where a
+   change is visible to people, include [ux-review](../ux-review/SKILL.md).
+   - **Log prompt gaps.** For each finding, ask whether it shows a gap in the
+     specialist's instructions rather than a one-off miss. If it does, record
+     it where the repository keeps agent feedback (ask the maintainer where, if
+     nowhere is declared): the date, the ticket and phase, the review axis, the
+     finding, why the instructions did not prevent it, and the change to the
+     instructions that would. Brief that specialist with its open entries next
+     time. Not every finding is a prompt gap; only the systematic ones.
+   - Fix every reviewer's findings, run the gates on the fixes, then ask for
+     re-review; a finding several reviewers raised is resolved once.
 6. **Commit the phase**, with the working tree clean: fixes applied during the
    phase are committed before it counts as complete, or they are lost when
    branches change.
 
 ### 3. System-level check
 
-After the last phase, or after every phase of a risky one, a senior reviewer
-reads the whole change with the ticket and the plan, prioritising findings by
-severity. A finding of the top severity always blocks. Show the report to a
-person, who approves or sends the work back. Alongside it, a design review as
-in [finalize-pr](../finalize-pr/SKILL.md), advisory.
+After the last phase, or after every phase of a risky one (security, the data
+model, event or contract shapes), have the whole change assessed in the seat of
+the [principal engineer](../principal-engineer/SKILL.md), with the full diff,
+the ticket and the plan. It returns findings ranked P0 to P3 and an overall
+health with operational readiness. **A P0 always blocks**: nothing proceeds to
+completion with one unresolved. Show the report to a person, who approves or
+sends the work back to the specialist (a revision cycle). Record the outcome in
+the state record. Skip it only for a single-phase change to documentation.
+
+Alongside it, not instead of it, run [staff-review](../staff-review/SKILL.md)
+on the ticket's diff: once for every ticket, including each child of an epic as
+it is completed, not once per epic and not only at the end. Record its verdict
+on the ticket, so whether it was reviewed is answerable from the record.
+**Invoking it is mandatory; its verdict is advisory.** Its worst verdict goes to
+a person, who decides to fix now, file and ship, or override. It is not a gate:
+a gate puts a judgement of taste in every ticket's way and gets routed around,
+and an optional review is skipped on exactly the diffs under pressure that most
+need it. The branch-level design review in [finalize-pr](../finalize-pr/SKILL.md)
+is wanted as well; it catches what only shows once the pieces sit together,
+where the per-ticket one catches a problem while the diff is cheap to change.
+Its findings become tickets, never scope on the current phase.
 
 ### 4. Complete
 
@@ -124,7 +203,7 @@ branch. Enter epic mode only when asked.
 - Stops are batched to two: the kickoff (graph, each child's scope, the merge
   order) and the finalisation (the cumulative change and the system-level
   check). A child's completion progresses without a stop unless a reviewer asks
-  for revision twice, the system-level check flags something serious, a
+  for revision twice, the system-level check flags a P0 or P1, a
   conflict needs a human call or the integration branch fails its gates after a
   merge. A child whose research finds a scope surprise stops on its own.
 - The integration branch is verified with every gate that applies, not the fast
@@ -146,7 +225,7 @@ phase, the last action and the next action.
 ## Stops
 
 A person decides at: the plan, each phase's commit (unless in an epic),
-completion, any scope inversion, any story found unbuilt, and any top-severity
+completion, any scope inversion, any story found unbuilt, and any P0
 finding. When nobody can answer, do not wait and do not choose for them: stop
 at that point, finish what is independent of it, and end with the questions and
 the default you would choose for each.
