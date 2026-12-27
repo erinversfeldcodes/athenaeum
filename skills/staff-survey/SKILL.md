@@ -9,12 +9,13 @@ description: A stewardship survey of existing code, not a diff: evidence-based d
 already there. It answers four questions with evidence and proposes; it deletes
 and edits nothing.
 
-The conventions in [the skills README](../README.md) apply.
+It is run in the [staff engineer](../staff-engineer/SKILL.md)'s seat, whose
+tone, values, ladder, evidence standard, registers and rules apply and are not
+restated. The conventions in [the skills README](../README.md) apply.
 
 1. **How should this be written instead?** A concrete rewrite sketch for each
-   significant finding, not a direction, biased toward less code and toward
-   catching mistakes earlier (a type or a constraint before a test, a test
-   before a review, a review before a user).
+   significant finding, not a direction, biased toward less code and toward a
+   higher rung of the bug-catching ladder.
 2. **What can the system lose?** Simplification and deletion candidates, each
    checked against the repository's goals.
 3. **Do the tests guarantee anything?** A verdict per test, backed by a probe.
@@ -40,8 +41,8 @@ whole repository. Name the scope's components (`manifest:components.*.paths`).
 
 3. **Get a behavioural baseline by running it.** Run the scope's tests
    (`manifest:components.*.test`) and, for user-facing scope, the stack
-   (`manifest:stack.start`, `manifest:stack.ready`), and use it as a person
-   would, watching its logs. Behaviour claims cite a command and its output.
+   (`manifest:stack.start`, `manifest:stack.ready`), and use it as the persona
+   says. Behaviour claims cite a command and its output.
 
 4. **Probe the tests.** For the tests that carry weight, use
    [mutation-probe](../mutation-probe/SKILL.md). Then give each a verdict:
@@ -62,7 +63,8 @@ whole repository. Name the scope's components (`manifest:components.*.paths`).
    to win.
 
 7. **Write the ledger.** One paragraph verdict; what is right and must be
-   protected; findings with severity and evidence; simplification candidates
+   protected; findings, each in one of the persona's registers with its
+   evidence and sketch; simplification candidates
    with their goal check; test verdicts with probe evidence; the design-twice
    sketch; what you did not cover; and a proposed breakdown into tickets.
 
@@ -73,7 +75,7 @@ whole repository. Name the scope's components (`manifest:components.*.paths`).
 
 ## Rules
 
-- **No production edits, no deletion.** Probes only, always put back. A
-  verdict that something should go becomes a ticket, never an edit.
+- **No production edits, no deletion.** A verdict that something should go
+  becomes a ticket, never an edit.
 - **Cite the goal for every deletion**, or mark it goal-check pending.
 - **Scope honestly.** Say what you did not cover.

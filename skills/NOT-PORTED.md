@@ -11,9 +11,39 @@ The ported skills are the directories of [skills](README.md).
 - **staff-campaign** and **staff-execute**: ported as
   [campaign](campaign/SKILL.md) and
   [campaign-execution](campaign-execution/SKILL.md). Not gaps.
-- **orchestrator and principal-engineer agents**: the orchestrator is ported as
-  [conductor](conductor/SKILL.md); the principal-engineer gate is folded into it
-  as the system-level check.
+- **orchestrator agent**: ported as [conductor](conductor/SKILL.md), including
+  its planning gates (the three-part proving gate, amending the done-when, N/A
+  stated with its reason, approach options), its reception gate (the evidence and
+  spec-coverage tables built before reading the report, and the test-quality
+  check), prompt-gap logging, and the per-ticket staff review that is mandatory
+  to invoke and advisory in verdict. Its tool-specific mechanics (one runtime's
+  subagent and team features, its project tools, worktree path rules, the state
+  file's exact schema, the commit message template) are not ported: they belong
+  to the runtime or the repository. Not a gap.
+- **principal-engineer agent**: ported as
+  [principal-engineer](principal-engineer/SKILL.md), which conductor's
+  system-level check loads, together with the planning principles a planner
+  loads it for. Its hard questions about one product's event bus, partner,
+  model and visibility rules are restated as questions by concern; its list of
+  that product's reviewers is the repository's own lenses. Its planning
+  principles have no single source file: they were approved by the owner for
+  the planner's role, drawing on the orchestrator's planning gates and the
+  campaign's sequencing and stop rules. Not a gap.
+- **staff-engineer agent (the persona)**: ported as
+  [staff-engineer](staff-engineer/SKILL.md), shared by staff-review,
+  staff-survey, staff-phase-audit and campaign. Not ported: the account of how
+  to authenticate and drive one product's preview stack, and its stack-by-stack
+  table of what "deep" means in each layer; the method of using the software and
+  the values are general and are ported. Not a gap.
+- **researcher agent**: ported as [researcher](researcher/SKILL.md), read-only
+  context gathering for a ticket that ends in risks and open questions. Not a
+  gap.
+- **reviewer agent (generic)**: ported as [review](review/SKILL.md). Not a gap.
+- **ux-reviewer**: ported as [ux-review](ux-review/SKILL.md), a skill rather
+  than a lens because it needs the running application and is chosen by whether
+  a change is visible to people, not by a component's pack. One product's
+  aesthetic, the layout details of its own surfaces and its named comparable
+  products are replaced by the repository's goals and design system. Not a gap.
 
 What is not ported, and why:
 
@@ -23,10 +53,10 @@ What is not ported, and why:
   that document.
 - **steward** (the Staff Engineer's stewardship survey, Mode A): no separate skill;
   it is the [staff-survey](staff-survey/SKILL.md) skill. Not duplicated.
-- **design** (the Staff Engineer's design lens, Mode B and its persona): no separate
-  skill; it is the [review](review/SKILL.md) skill plus the survey skill. Its one
-  distinct method, comparing against verified real code, is
-  [cite-exemplar](cite-exemplar/SKILL.md).
+- **design** (the Staff Engineer's design lens, Mode B): no separate skill; it is
+  [staff-review](staff-review/SKILL.md) in the
+  [staff-engineer](staff-engineer/SKILL.md) persona. Its one distinct method,
+  comparing against verified real code, is [cite-exemplar](cite-exemplar/SKILL.md).
 - **exemplar corpus** (the curated list of practitioners and their code): the list
   is a product-and-stack asset naming particular people and libraries, so it is not
   ported. Its method is [cite-exemplar](cite-exemplar/SKILL.md).
@@ -42,15 +72,9 @@ What is not ported, and why:
 - **testing-coordinator agent**: it runs one product's twelve-layer test plan across
   its environments. The method that is general is
   [test-audit](test-audit/SKILL.md) and the [test-truth](../packs/test-truth/review.md)
-  lens; the layer list is a product decision and lives in that repository's documents.
-- **ux-reviewer**: it judges whether the rendered experience delivers one product's
-  stories and aesthetic. The story trace is step 7 of [review](review/SKILL.md); the
-  rendered-experience judgement needs a running application and a design intent that
-  only the repository has, so it is not ported as a lens. This is a gap, not a
-  decision that none is wanted.
-- **researcher agent**: a read-only subagent that gathers a task's context before
-  work starts. It has no method beyond reading the repository's documents, which
-  every skill here already does through the manifest, so it is not a skill.
+  lens, and its sign-off of each test the conductor cites is conductor's
+  test-quality check; the layer list is a product decision and lives in that
+  repository's documents (`manifest:docs.testing`).
 
 ## Outside sources: skills not taken
 
