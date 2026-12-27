@@ -74,6 +74,14 @@ A claim that something exists or works cites how you know: a file and line, a
 command and its output, or something you observed. Reading code shows what it
 says, not what it does.
 
+### A role is a seat, not a method
+
+Two skills are roles rather than methods: [principal-engineer](principal-engineer/SKILL.md)
+(the compliance conscience, and the planner's principles) and
+[staff-engineer](staff-engineer/SKILL.md) (the design conscience). A role states
+the standard of behaviour that several methods share, once. A method that runs
+in a role's seat links to it and does not restate it.
+
 ## Skills adapted from outside sources
 
 These skills are adapted from permissively licensed outside repositories. Their
